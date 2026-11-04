@@ -1,6 +1,6 @@
 # Files to ignore by git
 #
-# Version: 20260604
+# Version: 20261031
 
 # Generic auto-generated build files
 *~
@@ -129,6 +129,7 @@ stamp-h[1-9]
 /libfsrefs/libfsrefs_definitions.h
 /fsrefstools/*.exe
 /fsrefstools/fsrefsinfo
+/ossfuzz/*_fuzzer
 /tests/*.dir
 /tests/*.exe
 /tests/*.log
