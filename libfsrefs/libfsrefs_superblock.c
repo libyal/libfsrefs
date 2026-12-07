@@ -95,7 +95,12 @@ int libfsrefs_superblock_initialize(
 		 "%s: unable to clear superblock.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *superblock );
+
+		*superblock = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

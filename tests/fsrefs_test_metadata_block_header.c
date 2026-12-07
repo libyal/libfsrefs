@@ -285,6 +285,223 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsrefs_metadata_block_header_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fsrefs_test_metadata_block_header_read_data(
+     void )
+{
+	libcerror_error_t *error                                 = NULL;
+	libfsrefs_io_handle_t *io_handle                         = NULL;
+	libfsrefs_metadata_block_header_t *metadata_block_header = NULL;
+	int result                                               = 0;
+
+	/* Initialize test
+	 */
+	result = libfsrefs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->metadata_block_size  = 16384;
+	io_handle->major_format_version = 1;
+
+	result = libfsrefs_metadata_block_header_initialize(
+	          &metadata_block_header,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular v1 case
+	 */
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data1,
+	          48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular v3 case
+	 */
+	io_handle->major_format_version = 3;
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data2,
+	          80,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data2,
+	          48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->major_format_version = 1;
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          NULL,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data1,
+	          48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          NULL,
+	          fsrefs_test_metadata_block_header_data1,
+	          48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->major_format_version = 99;
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data1,
+	          48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->major_format_version = 1;
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          NULL,
+	          48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data1,
+	          16,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	libfsrefs_metadata_block_header_free(
+	 &metadata_block_header,
+	 NULL );
+	libfsrefs_io_handle_free(
+	 &io_handle,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( metadata_block_header != NULL )
+	{
+		libfsrefs_metadata_block_header_free(
+		 &metadata_block_header,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsrefs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libfsrefs_metadata_block_header_read_file_io_handle function
  * Returns 1 if successful or 0 if not
  */
@@ -521,13 +738,12 @@ int fsrefs_test_metadata_block_header_read_file_io_handle(
 	 "error",
 	 error );
 
-	/* Test data invalid
+	/* Test v3 regular case and unsupported format version
 	 */
-/* TODO
 	result = fsrefs_test_open_file_io_handle(
 	          &file_io_handle,
-	          fsrefs_test_metadata_block_header_data1,
-	          48,
+	          fsrefs_test_metadata_block_header_data2,
+	          80,
 	          &error );
 
 	FSREFS_TEST_ASSERT_EQUAL_INT(
@@ -535,17 +751,7 @@ int fsrefs_test_metadata_block_header_read_file_io_handle(
 	 result,
 	 1 );
 
-	FSREFS_TEST_ASSERT_IS_NOT_NULL(
-	 "file_io_handle",
-	 file_io_handle );
-
-	FSREFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	byte_stream_copy_from_uint64_little_endian(
-	 &( fsrefs_test_metadata_block_header_data1[ 3 ] ),
-	 0xffffffffffffffffUL );
+	io_handle->major_format_version = 3;
 
 	result = libfsrefs_metadata_block_header_read_file_io_handle(
 	          metadata_block_header,
@@ -554,18 +760,24 @@ int fsrefs_test_metadata_block_header_read_file_io_handle(
 	          0,
 	          &error );
 
-	byte_stream_copy_from_uint64_little_endian(
-	 &( fsrefs_test_metadata_block_header_data1[ 3 ] ),
-	 0x0000000053466552UL );
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->major_format_version = 99;
+
+	result = libfsrefs_metadata_block_header_read_file_io_handle(
+	          metadata_block_header,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
 
 	FSREFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 -1 );
-
-	FSREFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
 
 	libcerror_error_free(
 	 &error );
@@ -578,11 +790,6 @@ int fsrefs_test_metadata_block_header_read_file_io_handle(
 	 "result",
 	 result,
 	 0 );
-
-	FSREFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-*/
 
 	/* Clean up
 	 */
@@ -676,7 +883,9 @@ int main(
 	 "libfsrefs_metadata_block_header_free",
 	 fsrefs_test_metadata_block_header_free );
 
-	/* TODO: add tests for libfsrefs_metadata_block_header_read_data */
+	FSREFS_TEST_RUN(
+	 "libfsrefs_metadata_block_header_read_data",
+	 fsrefs_test_metadata_block_header_read_data );
 
 	FSREFS_TEST_RUN(
 	 "libfsrefs_metadata_block_header_read_file_io_handle",
@@ -691,6 +900,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
+#endif
 }
 

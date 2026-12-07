@@ -167,7 +167,7 @@ on_error:
 		{
 			libfsrefs_block_tree_free(
 			 &( ( *directory_object )->node_block_tree ),
-			 (int (*)(intptr_t **, libcerror_error_t **)) &libfsrefs_block_reference_free,
+			 (int (*)(intptr_t **, libcerror_error_t **)) &libfsrefs_block_descriptor_free,
 			 NULL );
 		}
 		memory_free(
@@ -219,7 +219,7 @@ int libfsrefs_directory_object_free(
 		}
 		if( libfsrefs_block_tree_free(
 		     &( ( *directory_object )->node_block_tree ),
-		     (int (*)(intptr_t **, libcerror_error_t **)) &libfsrefs_block_reference_free,
+		     (int (*)(intptr_t **, libcerror_error_t **)) &libfsrefs_block_descriptor_free,
 		     error ) != 1 )
 		{
 			libcerror_error_set(

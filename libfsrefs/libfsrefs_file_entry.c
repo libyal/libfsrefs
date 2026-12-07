@@ -146,6 +146,12 @@ int libfsrefs_file_entry_initialize(
 on_error:
 	if( internal_file_entry != NULL )
 	{
+		if( internal_file_entry->directory_object != NULL )
+		{
+			libfsrefs_directory_object_free(
+			 &( internal_file_entry->directory_object ),
+			 NULL );
+		}
 		memory_free(
 		 internal_file_entry );
 	}
@@ -256,7 +262,7 @@ int libfsrefs_internal_file_entry_get_directory_object(
 	{
 		object_identifier = 0x00000600UL;
 	}
-	else if ( directory_entry->entry_type != 2 )
+	else if( directory_entry->entry_type != 2 )
 	{
 		return( 1 );
 	}

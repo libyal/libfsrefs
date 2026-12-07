@@ -2106,9 +2106,79 @@ int fsrefs_test_checkpoint_read_file_io_handle(
 	 "error",
 	 error );
 
-	/* Test data invalid
+	/* Test data invalid (unsupported major version and bad v3 signature)
 	 */
-/* TODO */
+	io_handle->major_format_version = 99;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	          16384 - 48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = fsrefs_test_open_file_io_handle(
+	          &file_io_handle,
+	          fsrefs_test_checkpoint_data1,
+	          16384,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->major_format_version = 1;
+	io_handle->metadata_block_size  = 0;
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->metadata_block_size = 16384;
+
+	result = fsrefs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	/* Clean up
 	 */
@@ -2223,6 +2293,27 @@ int fsrefs_test_checkpoint_read_file_io_handle(
 	FSREFS_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test v3 invalid signature
+	 */
+	fsrefs_test_checkpoint_data2[ 0 ] = 'X';
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	fsrefs_test_checkpoint_data2[ 0 ] = 'C';
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up file IO handle
 	 */
@@ -2377,6 +2468,92 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsrefs_checkpoint_get_ministore_tree_block_reference_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int fsrefs_test_checkpoint_get_ministore_tree_block_reference_by_index(
+     libfsrefs_checkpoint_t *checkpoint )
+{
+	libcerror_error_t *error                     = NULL;
+	libfsrefs_block_reference_t *block_reference = NULL;
+	int result                                   = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsrefs_checkpoint_get_ministore_tree_block_reference_by_index(
+	          checkpoint,
+	          0,
+	          &block_reference,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "block_reference",
+	 block_reference );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsrefs_checkpoint_get_ministore_tree_block_reference_by_index(
+	          NULL,
+	          0,
+	          &block_reference,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_checkpoint_get_ministore_tree_block_reference_by_index(
+	          checkpoint,
+	          -1,
+	          &block_reference,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_checkpoint_get_ministore_tree_block_reference_by_index(
+	          checkpoint,
+	          0,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
 
 /* The main program
@@ -2481,7 +2658,10 @@ int main(
 	 fsrefs_test_checkpoint_get_number_of_ministore_tree_block_references,
 	 checkpoint );
 
-	/* TODO: add tests for libfsrefs_checkpoint_get_ministore_tree_block_referenceby_index */
+	FSREFS_TEST_RUN_WITH_ARGS(
+	 "libfsrefs_checkpoint_get_ministore_tree_block_reference_by_index",
+	 fsrefs_test_checkpoint_get_ministore_tree_block_reference_by_index,
+	 checkpoint );
 
 	/* Clean up
 	 */

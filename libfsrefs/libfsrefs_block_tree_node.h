@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libfsrefs_block_descriptor.h"
-#include "libfsrefs_libcerror.h"
 #include "libfsrefs_libcdata.h"
+#include "libfsrefs_libcerror.h"
 
 #if defined( __cplusplus )
 extern "C" {

@@ -429,7 +429,8 @@ int main(
 	 "libfsrefs_io_handle_clear",
 	 fsrefs_test_io_handle_clear );
 
-	/* TODO: add tests for libfsrefs_io_handle_read_volume_header */
+	/* TODO: add tests for libfsrefs_io_handle_read_volume_header
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
 

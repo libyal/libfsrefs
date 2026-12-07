@@ -89,7 +89,12 @@ int libfsrefs_block_reference_initialize(
 		 "%s: unable to clear block reference.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *block_reference );
+
+		*block_reference = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -373,8 +378,9 @@ int libfsrefs_block_reference_read_data(
 
 		return( -1 );
 	}
-/* TODO validate checksum data offset */
-/* TODO validate checksum data size */
+	/* TODO validate checksum data offset
+	 * TODO validate checksum data size
+	 */
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -410,7 +416,8 @@ int libfsrefs_block_reference_read_data(
 		}
 */
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 }
 

@@ -2106,9 +2106,79 @@ int fsrefs_test_superblock_read_file_io_handle(
 	 "error",
 	 error );
 
-	/* Test data invalid
+	/* Test data invalid (unsupported major version and invalid metadata block size)
 	 */
-/* TODO */
+	io_handle->major_format_version = 99;
+
+	result = libfsrefs_superblock_read_data(
+	          superblock,
+	          io_handle,
+	          &( fsrefs_test_superblock_data1[ 48 ] ),
+	          16384 - 48,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = fsrefs_test_open_file_io_handle(
+	          &file_io_handle,
+	          fsrefs_test_superblock_data1,
+	          16384,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_superblock_read_file_io_handle(
+	          superblock,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->major_format_version = 1;
+	io_handle->metadata_block_size  = 0;
+
+	result = libfsrefs_superblock_read_file_io_handle(
+	          superblock,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->metadata_block_size = 16384;
+
+	result = fsrefs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	/* Clean up
 	 */
@@ -2223,6 +2293,27 @@ int fsrefs_test_superblock_read_file_io_handle(
 	FSREFS_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test v3 invalid signature
+	 */
+	fsrefs_test_superblock_data2[ 0 ] = 'X';
+
+	result = libfsrefs_superblock_read_file_io_handle(
+	          superblock,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	fsrefs_test_superblock_data2[ 0 ] = 'S';
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up file IO handle
 	 */
@@ -2348,6 +2439,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
+#endif
 }
 

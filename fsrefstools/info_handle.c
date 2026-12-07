@@ -216,7 +216,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libbfio_file_range_initialize(
 	     &( ( *info_handle )->input_file_io_handle ),
@@ -1501,7 +1506,8 @@ int info_handle_volume_fprint(
 	 "\tCluster block size\t\t: %" PRIu32 "\n",
 	 cluster_block_size );
 
-/* TODO */
+	/* TODO
+	 */
 
 	fprintf(
 	 info_handle->notify_stream,

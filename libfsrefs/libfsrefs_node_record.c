@@ -89,7 +89,12 @@ int libfsrefs_node_record_initialize(
 		 "%s: unable to clear node record.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *node_record );
+
+		*node_record = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -90,7 +90,12 @@ int libfsrefs_metadata_block_header_initialize(
 		 "%s: unable to clear metadata block header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *metadata_block_header );
+
+		*metadata_block_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

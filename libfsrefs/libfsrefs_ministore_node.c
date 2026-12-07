@@ -523,7 +523,8 @@ int libfsrefs_ministore_node_read_data(
 				 record_data_offset );
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( io_handle->major_format_version == 3 )
 		{
 			record_data_offset &= 0x0000ffffUL;
@@ -543,9 +544,35 @@ int libfsrefs_ministore_node_read_data(
 		}
 		record_data_offset += node_header_offset;
 
+		if( ( data_size - record_data_offset ) < 4 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid record: %" PRIu32 " data offset value out of bounds.",
+			 function,
+			 record_offsets_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint32_little_endian(
 		 &( data[ record_data_offset ] ),
 		 record_data_size );
+
+		if( ( record_data_size < 4 )
+		 || ( record_data_size > ( data_size - record_data_offset ) ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid record: %" PRIu32 " data size value out of bounds.",
+			 function,
+			 record_offsets_index );
+
+			goto on_error;
+		}
 
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
@@ -1022,8 +1049,8 @@ int libfsrefs_ministore_node_get_record_by_key(
      libcerror_error_t **error )
 {
 	libfsrefs_node_record_t *safe_node_record = NULL;
-	size_t key_data_offset                    = 0;
 	static char *function                     = "libfsrefs_ministore_node_get_record_by_key";
+	size_t key_data_offset                    = 0;
 	int number_of_records                     = 0;
 	int record_index                          = 0;
 	int result                                = 0;
@@ -1099,7 +1126,8 @@ int libfsrefs_ministore_node_get_record_by_key(
 		 0 );
 	}
 #endif
-/* TODO add support for branch nodes */
+	/* TODO add support for branch nodes
+	 */
 
 	for( record_index = 0;
 	     record_index < number_of_records;

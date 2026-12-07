@@ -53,14 +53,14 @@ uint8_t fsrefs_test_block_reference_data2[ 44 ] = {
 int fsrefs_test_block_reference_initialize(
      void )
 {
-	libcerror_error_t *error                       = NULL;
+	libcerror_error_t *error                     = NULL;
 	libfsrefs_block_reference_t *block_reference = NULL;
-	int result                                     = 0;
+	int result                                   = 0;
 
 #if defined( HAVE_FSREFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests                = 1;
-	int number_of_memset_fail_tests                = 1;
-	int test_number                                = 0;
+	int number_of_malloc_fail_tests              = 1;
+	int number_of_memset_fail_tests              = 1;
+	int test_number                              = 0;
 #endif
 
 	/* Test regular cases
@@ -286,10 +286,10 @@ on_error:
 int fsrefs_test_block_reference_read_data(
      void )
 {
-	libcerror_error_t *error                       = NULL;
+	libcerror_error_t *error                     = NULL;
 	libfsrefs_block_reference_t *block_reference = NULL;
-	libfsrefs_io_handle_t *io_handle               = NULL;
-	int result                                     = 0;
+	libfsrefs_io_handle_t *io_handle             = NULL;
+	int result                                   = 0;
 
 	/* Initialize test
 	 */
@@ -632,6 +632,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
+#endif
 }
 

@@ -294,11 +294,15 @@ on_error:
 int fsrefs_test_block_tree_get_block_descriptor_by_offset(
      void )
 {
-	libcerror_error_t *error                      = NULL;
-	libfsrefs_block_descriptor_t *block_descriptor = NULL;
-	libfsrefs_block_tree_t *block_tree             = NULL;
-	off64_t block_offset                          = 0;
-	int result                                    = 0;
+	libcerror_error_t *error                                = NULL;
+	libfsrefs_block_descriptor_t *block_descriptor          = NULL;
+	libfsrefs_block_descriptor_t *existing_block_descriptor = NULL;
+	libfsrefs_block_descriptor_t *inserted_descriptor       = NULL;
+	libfsrefs_block_tree_t *block_tree                      = NULL;
+	libfsrefs_block_tree_node_t *leaf_block_tree_node       = NULL;
+	off64_t block_offset                                    = 0;
+	int leaf_value_index                                    = 0;
+	int result                                              = 0;
 
 	/* Initialize test
 	 */
@@ -343,8 +347,85 @@ int fsrefs_test_block_tree_get_block_descriptor_by_offset(
 	 "error",
 	 error );
 
+	/* Insert a descriptor and verify leaf lookup hit and miss
+	 */
+	result = libfsrefs_block_descriptor_initialize(
+	          &inserted_descriptor,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_insert_block_descriptor_by_offset(
+	          block_tree,
+	          0x4000,
+	          inserted_descriptor,
+	          &leaf_value_index,
+	          &leaf_block_tree_node,
+	          &existing_block_descriptor,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_get_block_descriptor_by_offset(
+	          block_tree,
+	          0x4010,
+	          &block_descriptor,
+	          &block_offset,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_EQUAL_INTPTR(
+	 "block_descriptor",
+	 (intptr_t) block_descriptor,
+	 (intptr_t) inserted_descriptor );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT64(
+	 "block_offset",
+	 block_offset,
+	 (int64_t) 0x10 );
+
+	result = libfsrefs_block_tree_get_block_descriptor_by_offset(
+	          block_tree,
+	          0x8000,
+	          &block_descriptor,
+	          &block_offset,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "block_descriptor",
+	 block_descriptor );
+
 	/* Test error cases
 	 */
+	result = libfsrefs_block_tree_get_block_descriptor_by_offset(
+	          block_tree,
+	          -1,
+	          &block_descriptor,
+	          &block_offset,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
 	result = libfsrefs_block_tree_get_block_descriptor_by_offset(
 	          NULL,
 	          0,
@@ -406,8 +487,10 @@ int fsrefs_test_block_tree_get_block_descriptor_by_offset(
 	 */
 	result = libfsrefs_block_tree_free(
 	          &block_tree,
-	          NULL,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsrefs_block_descriptor_free,
 	          &error );
+
+	inserted_descriptor = NULL;
 
 	FSREFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -434,7 +517,13 @@ on_error:
 	{
 		libfsrefs_block_tree_free(
 		 &block_tree,
-		 NULL,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libfsrefs_block_descriptor_free,
+		 NULL );
+	}
+	else if( inserted_descriptor != NULL )
+	{
+		libfsrefs_block_descriptor_free(
+		 &inserted_descriptor,
 		 NULL );
 	}
 	return( 0 );
@@ -446,13 +535,13 @@ on_error:
 int fsrefs_test_block_tree_insert_block_descriptor_by_offset(
      void )
 {
-	libcerror_error_t *error                               = NULL;
+	libcerror_error_t *error                                = NULL;
 	libfsrefs_block_descriptor_t *block_descriptor          = NULL;
 	libfsrefs_block_descriptor_t *existing_block_descriptor = NULL;
 	libfsrefs_block_tree_t *block_tree                      = NULL;
 	libfsrefs_block_tree_node_t *leaf_block_tree_node       = NULL;
-	int leaf_value_index                                   = 0;
-	int result                                             = 0;
+	int leaf_value_index                                    = 0;
+	int result                                              = 0;
 
 	/* Initialize test
 	 */
@@ -747,6 +836,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
+#endif
 }
 

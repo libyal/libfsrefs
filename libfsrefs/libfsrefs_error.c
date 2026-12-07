@@ -77,7 +77,7 @@ int libfsrefs_error_sprint(
  */
 int libfsrefs_error_backtrace_fprint(
      libfsrefs_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

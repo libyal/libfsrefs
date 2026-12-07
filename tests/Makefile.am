@@ -164,6 +164,8 @@ fsrefs_test_directory_entry_LDADD = \
 
 fsrefs_test_directory_object_SOURCES = \
 	fsrefs_test_directory_object.c \
+	fsrefs_test_functions.c fsrefs_test_functions.h \
+	fsrefs_test_libbfio.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
@@ -171,6 +173,14 @@ fsrefs_test_directory_object_SOURCES = \
 	fsrefs_test_unused.h
 
 fsrefs_test_directory_object_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsrefs/libfsrefs.la \
 	@LIBCERROR_LIBADD@
 
@@ -185,6 +195,8 @@ fsrefs_test_error_LDADD = \
 
 fsrefs_test_file_entry_SOURCES = \
 	fsrefs_test_file_entry.c \
+	fsrefs_test_functions.c fsrefs_test_functions.h \
+	fsrefs_test_libbfio.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
@@ -192,12 +204,22 @@ fsrefs_test_file_entry_SOURCES = \
 	fsrefs_test_unused.h
 
 fsrefs_test_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsrefs/libfsrefs.la \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@
 
 fsrefs_test_file_system_SOURCES = \
 	fsrefs_test_file_system.c \
+	fsrefs_test_functions.c fsrefs_test_functions.h \
+	fsrefs_test_libbfio.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
@@ -205,6 +227,14 @@ fsrefs_test_file_system_SOURCES = \
 	fsrefs_test_unused.h
 
 fsrefs_test_file_system_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsrefs/libfsrefs.la \
 	@LIBCERROR_LIBADD@
 
@@ -245,11 +275,11 @@ fsrefs_test_metadata_block_header_LDADD = \
 fsrefs_test_ministore_node_SOURCES = \
 	fsrefs_test_functions.c fsrefs_test_functions.h \
 	fsrefs_test_libbfio.h \
-	fsrefs_test_ministore_node.c \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
 	fsrefs_test_memory.c fsrefs_test_memory.h \
+	fsrefs_test_ministore_node.c \
 	fsrefs_test_unused.h
 
 fsrefs_test_ministore_node_LDADD = \
@@ -300,6 +330,8 @@ fsrefs_test_notify_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsrefs_test_objects_tree_SOURCES = \
+	fsrefs_test_functions.c fsrefs_test_functions.h \
+	fsrefs_test_libbfio.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
@@ -308,6 +340,14 @@ fsrefs_test_objects_tree_SOURCES = \
 	fsrefs_test_unused.h
 
 fsrefs_test_objects_tree_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsrefs/libfsrefs.la \
 	@LIBCERROR_LIBADD@
 

@@ -89,7 +89,12 @@ int libfsrefs_node_header_initialize(
 		 "%s: unable to clear node header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *node_header );
+
+		*node_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

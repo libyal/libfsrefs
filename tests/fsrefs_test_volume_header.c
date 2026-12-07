@@ -483,6 +483,144 @@ int fsrefs_test_volume_header_read_data(
 	libcerror_error_free(
 	 &error );
 
+	/* Test v3 regular cases (container_size == 0 and non-zero)
+	 */
+	fsrefs_test_volume_header_data1[ 40 ] = 3;
+
+	result = libfsrefs_volume_header_read_data(
+	          volume_header,
+	          fsrefs_test_volume_header_data1,
+	          512,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_EQUAL_UINT64(
+	 "container_size",
+	 volume_header->container_size,
+	 (uint64_t) 0x4000 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 64 ] ),
+	 (uint64_t) 131072 );
+
+	result = libfsrefs_volume_header_read_data(
+	          volume_header,
+	          fsrefs_test_volume_header_data1,
+	          512,
+	          &error );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 64 ] ),
+	 (uint64_t) 0 );
+
+	fsrefs_test_volume_header_data1[ 40 ] = 1;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_EQUAL_UINT64(
+	 "container_size",
+	 volume_header->container_size,
+	 (uint64_t) 2 );
+
+	/* Test error case where number_of_sectors overflows
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 24 ] ),
+	 (uint64_t) UINT64_MAX );
+
+	result = libfsrefs_volume_header_read_data(
+	          volume_header,
+	          fsrefs_test_volume_header_data1,
+	          512,
+	          &error );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 24 ] ),
+	 (uint64_t) 0x001e0000 );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where sectors_per_cluster_block overflows
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 36 ] ),
+	 UINT32_MAX );
+
+	result = libfsrefs_volume_header_read_data(
+	          volume_header,
+	          fsrefs_test_volume_header_data1,
+	          512,
+	          &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 36 ] ),
+	 128 );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where cluster_block_size is unsupported
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 36 ] ),
+	 32 );
+
+	result = libfsrefs_volume_header_read_data(
+	          volume_header,
+	          fsrefs_test_volume_header_data1,
+	          512,
+	          &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( fsrefs_test_volume_header_data1[ 36 ] ),
+	 128 );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where major_format_version is unsupported
+	 */
+	fsrefs_test_volume_header_data1[ 40 ] = 2;
+
+	result = libfsrefs_volume_header_read_data(
+	          volume_header,
+	          fsrefs_test_volume_header_data1,
+	          512,
+	          &error );
+
+	fsrefs_test_volume_header_data1[ 40 ] = 1;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfsrefs_volume_header_free(
@@ -890,6 +1028,151 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsrefs_volume_header getters
+ * Returns 1 if successful or 0 if not
+ */
+int fsrefs_test_volume_header_getters(
+     libfsrefs_volume_header_t *volume_header )
+{
+	libcerror_error_t *error    = NULL;
+	uint64_t serial_number      = 0;
+	size32_t cluster_block_size = 0;
+	uint16_t bytes_per_sector   = 0;
+	int result                  = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsrefs_volume_header_get_bytes_per_sector(
+	          volume_header,
+	          &bytes_per_sector,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_EQUAL_UINT16(
+	 "bytes_per_sector",
+	 bytes_per_sector,
+	 512 );
+
+	result = libfsrefs_volume_header_get_cluster_block_size(
+	          volume_header,
+	          &cluster_block_size,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_EQUAL_UINT32(
+	 "cluster_block_size",
+	 cluster_block_size,
+	 65536 );
+
+	result = libfsrefs_volume_header_get_volume_serial_number(
+	          volume_header,
+	          &serial_number,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libfsrefs_volume_header_get_bytes_per_sector(
+	          NULL,
+	          &bytes_per_sector,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_volume_header_get_bytes_per_sector(
+	          volume_header,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_volume_header_get_cluster_block_size(
+	          NULL,
+	          &cluster_block_size,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_volume_header_get_cluster_block_size(
+	          volume_header,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_volume_header_get_volume_serial_number(
+	          NULL,
+	          &serial_number,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_volume_header_get_volume_serial_number(
+	          volume_header,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
 
 /* The main program
@@ -974,6 +1257,11 @@ int main(
 	FSREFS_TEST_RUN_WITH_ARGS(
 	 "libfsrefs_volume_header_get_volume_size",
 	 fsrefs_test_volume_header_get_volume_size,
+	 volume_header );
+
+	FSREFS_TEST_RUN_WITH_ARGS(
+	 "libfsrefs_volume_header_getters",
+	 fsrefs_test_volume_header_getters,
 	 volume_header );
 
 	/* Clean up

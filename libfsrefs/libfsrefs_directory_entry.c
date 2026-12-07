@@ -468,7 +468,7 @@ int libfsrefs_directory_entry_read_file_values(
 		 "%s: invalid file values ministore node - missing header data.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	if( node->header_data_size != sizeof( fsrefs_file_values_t ) )
 	{

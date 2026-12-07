@@ -89,7 +89,12 @@ int libfsrefs_data_run_initialize(
 		 "%s: unable to clear data run.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_run );
+
+		*data_run = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

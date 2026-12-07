@@ -278,38 +278,54 @@ int fsrefs_test_check_volume_signature(
 	libcerror_error_free(
 	 &error );
 
-	if( source != NULL )
-	{
+	/* Test check volume signature with non-existent file
+	 */
+	result = libfsrefs_check_volume_signature(
+	          "nonexistent_volume_file",
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_FSREFS_TEST_MEMORY )
 
-		/* Test libfsrefs_check_volume_signature with malloc failing in libbfio_file_initialize
-		 */
-		fsrefs_test_malloc_attempts_before_fail = 0;
+	/* Test libfsrefs_check_volume_signature with malloc failing in libbfio_file_initialize
+	 */
+	fsrefs_test_malloc_attempts_before_fail = 0;
 
-		result = libfsrefs_check_volume_signature(
-		          narrow_source,
-		          &error );
+	result = libfsrefs_check_volume_signature(
+	          ( source != NULL ) ? narrow_source : "nonexistent_volume_file",
+	          &error );
 
-		if( fsrefs_test_malloc_attempts_before_fail != -1 )
-		{
-			fsrefs_test_malloc_attempts_before_fail = -1;
-		}
-		else
-		{
-			FSREFS_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
-
-			FSREFS_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
-
-			libcerror_error_free(
-			 &error );
-		}
-#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
 	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -402,38 +418,54 @@ int fsrefs_test_check_volume_signature_wide(
 	libcerror_error_free(
 	 &error );
 
-	if( source != NULL )
-	{
+	/* Test check volume signature with non-existent file
+	 */
+	result = libfsrefs_check_volume_signature_wide(
+	          L"nonexistent_volume_file",
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_FSREFS_TEST_MEMORY )
 
-		/* Test libfsrefs_check_volume_signature_wide with malloc failing in libbfio_file_initialize
-		 */
-		fsrefs_test_malloc_attempts_before_fail = 0;
+	/* Test libfsrefs_check_volume_signature_wide with malloc failing in libbfio_file_initialize
+	 */
+	fsrefs_test_malloc_attempts_before_fail = 0;
 
-		result = libfsrefs_check_volume_signature_wide(
-		          wide_source,
-		          &error );
+	result = libfsrefs_check_volume_signature_wide(
+	          ( source != NULL ) ? wide_source : L"nonexistent_volume_file",
+	          &error );
 
-		if( fsrefs_test_malloc_attempts_before_fail != -1 )
-		{
-			fsrefs_test_malloc_attempts_before_fail = -1;
-		}
-		else
-		{
-			FSREFS_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
-
-			FSREFS_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
-
-			libcerror_error_free(
-			 &error );
-		}
-#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
 	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -454,6 +486,7 @@ int fsrefs_test_check_volume_signature_file_io_handle(
      const system_character_t *source )
 {
 	uint8_t empty_block[ 8192 ];
+	uint8_t signature_block[ 12 ];
 
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
@@ -696,6 +729,84 @@ int fsrefs_test_check_volume_signature_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test check volume signature with valid signature (unopened file IO handle)
+	 */
+	memset_result = memory_set(
+	                 signature_block,
+	                 0,
+	                 sizeof( uint8_t ) * 12 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	signature_block[ 3 ] = 'R';
+	signature_block[ 4 ] = 'e';
+	signature_block[ 5 ] = 'F';
+	signature_block[ 6 ] = 'S';
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          signature_block,
+	          12,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsrefs_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -775,9 +886,9 @@ int main(
 		 result,
 		 1 );
 
-	        FSREFS_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		FSREFS_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 	FSREFS_TEST_RUN(
 	 "libfsrefs_get_version",
@@ -796,8 +907,7 @@ int main(
 	 fsrefs_test_set_codepage );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
-	if( ( source != NULL )
-	 && ( volume_offset == 0 ) )
+	if( volume_offset == 0 )
 	{
 		FSREFS_TEST_RUN_WITH_ARGS(
 		 "libfsrefs_check_volume_signature",

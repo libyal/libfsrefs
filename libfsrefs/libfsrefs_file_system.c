@@ -28,6 +28,7 @@
 #include "libfsrefs_file_system.h"
 #include "libfsrefs_io_handle.h"
 #include "libfsrefs_libcerror.h"
+#include "libfsrefs_libcnotify.h"
 #include "libfsrefs_ministore_node.h"
 #include "libfsrefs_superblock.h"
 
@@ -307,7 +308,8 @@ int libfsrefs_file_system_read_checkpoints(
 
 		return( -1 );
 	}
-/* TODO support more than 2 checkpoints */
+	/* TODO support more than 2 checkpoints
+	 */
 
 	if( libfsrefs_checkpoint_initialize(
 	     &primary_checkpoint,
@@ -622,10 +624,19 @@ int libfsrefs_file_system_get_block_offsets(
 		{
 #if defined( HAVE_DEBUG_OUTPUT )
 			container_identifier = block_number / io_handle->container_size;
+
+			if( libcnotify_verbose != 0 )
+			{
+				libcnotify_printf(
+				 "%s: container identifier\t\t\t: %" PRIu64 "\n",
+				 function,
+				 container_identifier );
+			}
 #endif
 			block_number        %= io_handle->container_size;
 
-/* TODO look up container block range */
+			/* TODO look up container block range
+			 */
 		}
 		block_reference->block_offsets[ block_number_index ] = (off64_t) ( block_number * io_handle->metadata_block_size );
 	}
@@ -781,6 +792,6 @@ on_error:
 		 &safe_root_node,
 		 NULL );
 	}
-	return( 1 );
+	return( -1 );
 }
 

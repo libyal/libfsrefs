@@ -267,7 +267,7 @@ int libfsrefs_objects_tree_get_ministore_tree_by_identifier(
      libfsrefs_ministore_node_t **root_node,
      libcerror_error_t **error )
 {
-	uint8_t key_data[ 16 ]                       = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	uint8_t key_data[ 16 ];
 
 	libfsrefs_block_reference_t *block_reference = NULL;
 	libfsrefs_ministore_node_t *safe_root_node   = NULL;
@@ -307,6 +307,20 @@ int libfsrefs_objects_tree_get_ministore_tree_by_identifier(
 		 function );
 
 		return( -1 );
+	}
+	if( memory_set(
+	     key_data,
+	     0,
+	     16 ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear key data.",
+		 function );
+
+		goto on_error;
 	}
 	byte_stream_copy_from_uint64_little_endian(
 	 &( key_data[ 8 ] ),
@@ -449,6 +463,6 @@ on_error:
 		 &block_reference,
 		 NULL );
 	}
-	return( 1 );
+	return( -1 );
 }
 

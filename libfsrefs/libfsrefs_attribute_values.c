@@ -262,7 +262,7 @@ int libfsrefs_attribute_values_read_non_resident(
 		 "%s: invalid non-resident attribute ministore node - missing header data.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	if( node->header_data_size != sizeof( fsrefs_attribute_non_resident_t ) )
 	{

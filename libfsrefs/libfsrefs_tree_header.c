@@ -88,7 +88,12 @@ int libfsrefs_tree_header_initialize(
 		 "%s: unable to clear tree header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *tree_header );
+
+		*tree_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

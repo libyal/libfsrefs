@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFSREFS_BLOCK_REFRENCE_H )
-#define _LIBFSREFS_BLOCK_REFRENCE_H
+#if !defined( _LIBFSREFS_BLOCK_REFERENCE_H )
+#define _LIBFSREFS_BLOCK_REFERENCE_H
 
 #include <common.h>
 #include <types.h>
@@ -68,5 +68,5 @@ int libfsrefs_block_reference_read_data(
 }
 #endif
 
-#endif /* !defined( _LIBFSREFS_BLOCK_REFRENCE_H ) */
+#endif /* !defined( _LIBFSREFS_BLOCK_REFERENCE_H ) */
 
