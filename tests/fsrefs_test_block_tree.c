@@ -249,14 +249,31 @@ on_error:
 	return( 0 );
 }
 
+/* Dummy free function that fails for testing
+ * Returns -1
+ */
+int fsrefs_test_block_tree_free_fail_function(
+     intptr_t **value FSREFS_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error FSREFS_TEST_ATTRIBUTE_UNUSED )
+{
+	FSREFS_TEST_UNREFERENCED_PARAMETER( value )
+	FSREFS_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
 /* Tests the libfsrefs_block_tree_free function
  * Returns 1 if successful or 0 if not
  */
 int fsrefs_test_block_tree_free(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error                                = NULL;
+	libfsrefs_block_descriptor_t *existing_block_descriptor = NULL;
+	libfsrefs_block_tree_t *block_tree                      = NULL;
+	libfsrefs_block_tree_node_t *leaf_block_tree_node       = NULL;
+	int leaf_value_index                                    = 0;
+	int result                                              = 0;
 
 	/* Test error cases
 	 */
@@ -277,6 +294,54 @@ int fsrefs_test_block_tree_free(
 	libcerror_error_free(
 	 &error );
 
+	/* Test free with failing value_free_function
+	 */
+	result = libfsrefs_block_tree_initialize(
+	          &block_tree,
+	          0x800000000UL,
+	          0x4000,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_insert_block_descriptor_by_offset(
+	          block_tree,
+	          0,
+	          (libfsrefs_block_descriptor_t *) 0x12345678UL,
+	          &leaf_value_index,
+	          &leaf_block_tree_node,
+	          &existing_block_descriptor,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_free(
+	          &block_tree,
+	          &fsrefs_test_block_tree_free_fail_function,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "block_tree",
+	 block_tree );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -284,6 +349,13 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( block_tree != NULL )
+	{
+		libfsrefs_block_tree_free(
+		 &block_tree,
+		 NULL,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -543,6 +615,11 @@ int fsrefs_test_block_tree_insert_block_descriptor_by_offset(
 	int leaf_value_index                                    = 0;
 	int result                                              = 0;
 
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                         = 4;
+	int test_number                                         = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = libfsrefs_block_tree_initialize(
@@ -730,6 +807,69 @@ int fsrefs_test_block_tree_insert_block_descriptor_by_offset(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test invalid offset out of bounds
+	 */
+	result = libfsrefs_block_tree_insert_block_descriptor_by_offset(
+	          block_tree,
+	          -1,
+	          block_descriptor,
+	          &leaf_value_index,
+	          &leaf_block_tree_node,
+	          &existing_block_descriptor,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test insert with malloc failing during sub-node creation
+		 */
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_block_tree_insert_block_descriptor_by_offset(
+		          block_tree,
+		          0x400000000UL,
+		          block_descriptor,
+		          &leaf_value_index,
+		          &leaf_block_tree_node,
+		          &existing_block_descriptor,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

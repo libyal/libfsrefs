@@ -240,7 +240,7 @@ int libfsrefs_node_record_read_data(
 		 key_data_offset );
 
 		libcnotify_printf(
-		 "%s: key data size\t\t\t\t: %" PRIu32 "\n",
+		 "%s: key data size\t\t\t\t: %" PRIu16 "\n",
 		 function,
 		 node_record->key_data_size );
 
@@ -259,7 +259,7 @@ int libfsrefs_node_record_read_data(
 		 value_data_offset );
 
 		libcnotify_printf(
-		 "%s: value data size\t\t\t: %" PRIu32 "\n",
+		 "%s: value data size\t\t\t: %" PRIu16 "\n",
 		 function,
 		 value_data_size );
 

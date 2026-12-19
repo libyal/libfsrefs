@@ -40,6 +40,8 @@
 #include "../libfsrefs/libfsrefs_directory_object.h"
 #include "../libfsrefs/libfsrefs_file_system.h"
 #include "../libfsrefs/libfsrefs_io_handle.h"
+#include "../libfsrefs/libfsrefs_ministore_node.h"
+#include "../libfsrefs/libfsrefs_node_record.h"
 #include "../libfsrefs/libfsrefs_objects_tree.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT )
@@ -58,7 +60,7 @@ int fsrefs_test_directory_object_initialize(
 	int result                                     = 0;
 
 #if defined( HAVE_FSREFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests                = 4;
+	int number_of_malloc_fail_tests                = 8;
 	int number_of_memset_fail_tests                = 1;
 	int test_number                                = 0;
 #endif
@@ -469,12 +471,20 @@ int fsrefs_test_directory_object_read(
 	libfsrefs_directory_entry_t *directory_entry   = NULL;
 	libfsrefs_directory_object_t *directory_object = NULL;
 	libfsrefs_file_system_t *file_system           = NULL;
+	libfsrefs_file_system_t *saved_file_system     = NULL;
 	libfsrefs_io_handle_t *io_handle               = NULL;
+	libfsrefs_node_record_t *node_record           = NULL;
 	libfsrefs_objects_tree_t *objects_tree         = NULL;
+	const uint8_t *saved_key_data                  = NULL;
 	uint8_t *volume_data                           = NULL;
 	size_t volume_data_size                        = 0;
 	int number_of_directory_entries                = 0;
 	int result                                     = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                = 10;
+	int test_number                                = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -671,6 +681,60 @@ int fsrefs_test_directory_object_read(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test check_if_node_block_first_read with invalid block offset (-1)
+	 */
+	result = libfsrefs_directory_object_check_if_node_block_first_read(
+	          directory_object,
+	          directory_object->node_block_tree,
+	          35,
+	          -1,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test check_if_node_block_first_read with malloc failing
+	 */
+	fsrefs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsrefs_directory_object_check_if_node_block_first_read(
+	          directory_object,
+	          directory_object->node_block_tree,
+	          36,
+	          36 * 16384,
+	          &error );
+
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	result = libfsrefs_directory_object_read(
 	          directory_object,
@@ -1008,6 +1072,94 @@ int fsrefs_test_directory_object_read(
 	 number_of_directory_entries,
 	 1 );
 
+	/* Test read_node error cases on leaf and branch nodes
+	 */
+	result = libfsrefs_ministore_node_get_record_by_index(
+	          directory_object->root_node,
+	          0,
+	          &node_record,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	saved_key_data        = node_record->key_data;
+	node_record->key_data = NULL;
+
+	result = libfsrefs_directory_object_read_node(
+	          directory_object,
+	          io_handle,
+	          file_io_handle,
+	          directory_object->root_node,
+	          &error );
+
+	node_record->key_data = saved_key_data;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test branch read_node with invalid major_format_version (block_reference_read_data fail)
+	 */
+	io_handle->major_format_version = 99;
+
+	result = libfsrefs_directory_object_read_node(
+	          directory_object,
+	          io_handle,
+	          file_io_handle,
+	          directory_object->root_node,
+	          &error );
+
+	io_handle->major_format_version = 1;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test branch read_node with missing file_system (get_block_offsets fail)
+	 */
+	saved_file_system         = objects_tree->file_system;
+	objects_tree->file_system = NULL;
+
+	result = libfsrefs_directory_object_read_node(
+	          directory_object,
+	          io_handle,
+	          file_io_handle,
+	          directory_object->root_node,
+	          &error );
+
+	objects_tree->file_system = saved_file_system;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	result = libfsrefs_directory_object_free(
 	          &directory_object,
 	          &error );
@@ -1016,6 +1168,244 @@ int fsrefs_test_directory_object_read(
 	 "result",
 	 result,
 	 1 );
+
+	/* Test branch read_node with NULL file_io_handle (sub_node read fail)
+	 */
+	result = libfsrefs_directory_object_initialize(
+	          &directory_object,
+	          io_handle,
+	          objects_tree,
+	          0x00000701ULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+	          objects_tree,
+	          io_handle,
+	          file_io_handle,
+	          0x00000701ULL,
+	          &( directory_object->root_node ),
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_directory_object_read_node(
+	          directory_object,
+	          io_handle,
+	          NULL,
+	          directory_object->root_node,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_directory_object_free(
+	          &directory_object,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test recursive branch read_node with corrupt leaf record in block 38
+	 */
+	volume_data[ ( 38 * 16384 ) + 48 + 40 + 32 + 6 ] = 4;
+
+	result = libfsrefs_directory_object_initialize(
+	          &directory_object,
+	          io_handle,
+	          objects_tree,
+	          0x00000701ULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_directory_object_read(
+	          directory_object,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	volume_data[ ( 38 * 16384 ) + 48 + 40 + 32 + 6 ] = 24;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_directory_object_free(
+	          &directory_object,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test leaf read_node with malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libfsrefs_directory_object_initialize(
+		          &directory_object,
+		          io_handle,
+		          objects_tree,
+		          0x00000600ULL,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+		          objects_tree,
+		          io_handle,
+		          file_io_handle,
+		          0x00000600ULL,
+		          &( directory_object->root_node ),
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_directory_object_read_node(
+		          directory_object,
+		          io_handle,
+		          file_io_handle,
+		          directory_object->root_node,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		result = libfsrefs_directory_object_free(
+		          &directory_object,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test branch read_node with malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libfsrefs_directory_object_initialize(
+		          &directory_object,
+		          io_handle,
+		          objects_tree,
+		          0x00000701ULL,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+		          objects_tree,
+		          io_handle,
+		          file_io_handle,
+		          0x00000701ULL,
+		          &( directory_object->root_node ),
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_directory_object_read_node(
+		          directory_object,
+		          io_handle,
+		          file_io_handle,
+		          directory_object->root_node,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		result = libfsrefs_directory_object_free(
+		          &directory_object,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Test directory_object_read error cases (NULL, missing object, missing is_root flag)
 	 */

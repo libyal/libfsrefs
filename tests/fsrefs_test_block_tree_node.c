@@ -308,14 +308,29 @@ on_error:
 	return( 0 );
 }
 
+/* Dummy free function that fails for testing
+ * Returns -1
+ */
+int fsrefs_test_block_tree_node_free_fail_function(
+     intptr_t **value FSREFS_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error FSREFS_TEST_ATTRIBUTE_UNUSED )
+{
+	FSREFS_TEST_UNREFERENCED_PARAMETER( value )
+	FSREFS_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
 /* Tests the libfsrefs_block_tree_node_free function
  * Returns 1 if successful or 0 if not
  */
 int fsrefs_test_block_tree_node_free(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error                 = NULL;
+	libfsrefs_block_tree_node_t *branch_node = NULL;
+	libfsrefs_block_tree_node_t *leaf_node   = NULL;
+	int result                               = 0;
 
 	/* Test error cases
 	 */
@@ -336,6 +351,123 @@ int fsrefs_test_block_tree_node_free(
 	libcerror_error_free(
 	 &error );
 
+	/* Test leaf node free with failing value_free_function
+	 */
+	result = libfsrefs_block_tree_node_initialize(
+	          &leaf_node,
+	          0,
+	          1024,
+	          256,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_node_set_leaf_value_at_offset(
+	          leaf_node,
+	          0,
+	          (libfsrefs_block_descriptor_t *) 0x12345678UL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_node_free(
+	          &leaf_node,
+	          &fsrefs_test_block_tree_node_free_fail_function,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "leaf_node",
+	 leaf_node );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test branch node free with failing sub-node value_free_function
+	 */
+	result = libfsrefs_block_tree_node_initialize(
+	          &branch_node,
+	          0,
+	          1024 * 1024,
+	          256,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_node_initialize(
+	          &leaf_node,
+	          0,
+	          1024,
+	          256,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_node_set_leaf_value_at_offset(
+	          leaf_node,
+	          0,
+	          (libfsrefs_block_descriptor_t *) 0x12345678UL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_block_tree_node_set_sub_node_at_offset(
+	          branch_node,
+	          0,
+	          leaf_node,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	leaf_node = NULL;
+
+	result = libfsrefs_block_tree_node_free(
+	          &branch_node,
+	          &fsrefs_test_block_tree_node_free_fail_function,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "branch_node",
+	 branch_node );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -343,6 +475,20 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( branch_node != NULL )
+	{
+		libfsrefs_block_tree_node_free(
+		 &branch_node,
+		 NULL,
+		 NULL );
+	}
+	if( leaf_node != NULL )
+	{
+		libfsrefs_block_tree_node_free(
+		 &leaf_node,
+		 NULL,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -649,6 +795,132 @@ int fsrefs_test_block_tree_node_accessors(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test out-of-bounds sub node index and array index failures
+	 */
+	branch_node->end_offset = ( (off64_t) INT32_MAX + 2 ) * branch_node->sub_node_size;
+
+	result = libfsrefs_block_tree_node_get_sub_node_at_offset(
+	          branch_node,
+	          ( (off64_t) INT32_MAX + 1 ) * branch_node->sub_node_size,
+	          &retrieved_sub_node,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_block_tree_node_get_sub_node_at_offset(
+	          branch_node,
+	          256 * branch_node->sub_node_size,
+	          &retrieved_sub_node,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_block_tree_node_set_sub_node_at_offset(
+	          branch_node,
+	          ( (off64_t) INT32_MAX + 1 ) * branch_node->sub_node_size,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_block_tree_node_set_sub_node_at_offset(
+	          branch_node,
+	          256 * branch_node->sub_node_size,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	branch_node->end_offset = 1024 * 1024;
+
+	/* Test out-of-bounds leaf value index and array index failures
+	 */
+	leaf_node->end_offset = ( (off64_t) INT32_MAX + 2 ) * leaf_node->sub_node_size;
+
+	result = libfsrefs_block_tree_node_get_leaf_value_at_offset(
+	          leaf_node,
+	          ( (off64_t) INT32_MAX + 1 ) * leaf_node->sub_node_size,
+	          &block_descriptor,
+	          &block_offset,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_block_tree_node_get_leaf_value_at_offset(
+	          leaf_node,
+	          256 * leaf_node->sub_node_size,
+	          &block_descriptor,
+	          &block_offset,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_block_tree_node_set_leaf_value_at_offset(
+	          leaf_node,
+	          ( (off64_t) INT32_MAX + 1 ) * leaf_node->sub_node_size,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsrefs_block_tree_node_set_leaf_value_at_offset(
+	          leaf_node,
+	          256 * leaf_node->sub_node_size,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	leaf_node->end_offset = 1024;
 
 	/* Clean up (branch_node frees leaf_node since it owns it)
 	 */

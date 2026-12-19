@@ -92,7 +92,7 @@ typedef unsigned __int64 uint64_t;
 
 #else
 #error Missing system type definitions (sys/types.h)
-#endif /* !defined( _LIBFSREFS_TYPES_H ) */
+#endif
 
 /* Type definitions for compilers that have access to
  * <inttypes.h> or <stdint.h>

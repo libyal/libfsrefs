@@ -372,7 +372,7 @@ int libfsrefs_volume_header_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported bytes per sector: %" PRIu16 ".",
+		 "%s: unsupported bytes per sector: %" PRIu32 ".",
 		 function,
 		 volume_header->bytes_per_sector );
 

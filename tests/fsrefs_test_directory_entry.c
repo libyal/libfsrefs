@@ -598,6 +598,11 @@ int fsrefs_test_directory_entry_read_file_values(
 	libfsrefs_io_handle_t *io_handle             = NULL;
 	int result                                   = 0;
 
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests              = 14;
+	int test_number                              = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = libfsrefs_io_handle_initialize(
@@ -853,6 +858,71 @@ int fsrefs_test_directory_entry_read_file_values(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	result = fsrefs_test_directory_entry_build_file_values_data(
+	          test_data,
+	          324 );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsrefs_directory_entry_read_file_values with malloc failing
+		 */
+		result = libfsrefs_directory_entry_free(
+		          &directory_entry,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsrefs_directory_entry_initialize(
+		          &directory_entry,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_directory_entry_read_file_values(
+		          directory_entry,
+		          io_handle,
+		          test_data,
+		          324,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */
@@ -1184,6 +1254,74 @@ int fsrefs_test_directory_entry_read_node_record(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test libfsrefs_directory_entry_read_node_record with malloc failing
+	 */
+	node_record->key_data        = fsrefs_test_directory_entry_dir_key;
+	node_record->key_data_size   = 12;
+	node_record->value_data      = dir_values;
+	node_record->value_data_size = 72;
+
+	fsrefs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsrefs_directory_entry_read_node_record(
+	          directory_entry,
+	          io_handle,
+	          node_record,
+	          &error );
+
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
+	/* Test libfsrefs_directory_entry_read_node_record with memcpy failing
+	 */
+	fsrefs_test_memcpy_attempts_before_fail = 0;
+
+	result = libfsrefs_directory_entry_read_node_record(
+	          directory_entry,
+	          io_handle,
+	          node_record,
+	          &error );
+
+	if( fsrefs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsrefs_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

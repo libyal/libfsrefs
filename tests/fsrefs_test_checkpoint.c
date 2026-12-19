@@ -22,6 +22,7 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -1336,7 +1337,7 @@ int fsrefs_test_checkpoint_initialize(
 	int result                         = 0;
 
 #if defined( HAVE_FSREFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests    = 1;
+	int number_of_malloc_fail_tests    = 2;
 	int number_of_memset_fail_tests    = 1;
 	int test_number                    = 0;
 #endif
@@ -1564,10 +1565,17 @@ on_error:
 int fsrefs_test_checkpoint_read_data(
      void )
 {
+	uint8_t test_data[ 512 ];
+
 	libcerror_error_t *error           = NULL;
 	libfsrefs_checkpoint_t *checkpoint = NULL;
 	libfsrefs_io_handle_t *io_handle   = NULL;
 	int result                         = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests    = 3;
+	int test_number                    = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -1719,8 +1727,231 @@ int fsrefs_test_checkpoint_read_data(
 	libcerror_error_free(
 	 &error );
 
-/* TODO: Test error case where data is invalid
- */
+	/* Test invalid self reference data offset
+	 */
+	if( memory_copy(
+	     test_data,
+	     &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 8 ] = 0x00;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          test_data,
+	          512,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test data size smaller than header and trailer
+	 */
+	if( memory_copy(
+	     test_data,
+	     &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 8 ] = 0x40;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          test_data,
+	          24,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid number of offsets
+	 */
+	if( memory_copy(
+	     test_data,
+	     &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 40 ] = 0xff;
+	test_data[ 41 ] = 0xff;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          test_data,
+	          512,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid self reference data size
+	 */
+	if( memory_copy(
+	     test_data,
+	     &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 12 ] = 0xff;
+	test_data[ 13 ] = 0xff;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          test_data,
+	          512,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid block reference offset
+	 */
+	if( memory_copy(
+	     test_data,
+	     &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 44 ] = 0x00;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          test_data,
+	          512,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid block reference data
+	 */
+	if( memory_copy(
+	     test_data,
+	     &( fsrefs_test_checkpoint_data1[ 48 ] ),
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 114 ] = 0xff;
+
+	result = libfsrefs_checkpoint_read_data(
+	          checkpoint,
+	          io_handle,
+	          test_data,
+	          512,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsrefs_checkpoint_read_data with malloc failing
+		 */
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_checkpoint_read_data(
+		          checkpoint,
+		          io_handle,
+		          &( fsrefs_test_checkpoint_data1[ 48 ] ),
+		          16384 - 48,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */
@@ -1881,6 +2112,11 @@ int fsrefs_test_checkpoint_read_file_io_handle(
 	libfsrefs_checkpoint_t *checkpoint = NULL;
 	libfsrefs_io_handle_t *io_handle   = NULL;
 	int result                         = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests    = 2;
+	int test_number                    = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -2314,6 +2550,136 @@ int fsrefs_test_checkpoint_read_file_io_handle(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test v3 invalid block numbers
+	 */
+	fsrefs_test_checkpoint_data2[ 40 ] = 1;
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	fsrefs_test_checkpoint_data2[ 40 ] = 0;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	fsrefs_test_checkpoint_data2[ 48 ] = 1;
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	fsrefs_test_checkpoint_data2[ 48 ] = 0;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	fsrefs_test_checkpoint_data2[ 56 ] = 1;
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	fsrefs_test_checkpoint_data2[ 56 ] = 0;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsrefs_checkpoint_read_file_io_handle with malloc failing
+		 */
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_checkpoint_read_file_io_handle(
+		          checkpoint,
+		          io_handle,
+		          file_io_handle,
+		          0,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
+	/* Test libfsrefs_checkpoint_read_file_io_handle with memcpy failing in metadata block header
+	 */
+	fsrefs_test_memcpy_attempts_before_fail = 1;
+
+	result = libfsrefs_checkpoint_read_file_io_handle(
+	          checkpoint,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	if( fsrefs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsrefs_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up file IO handle
 	 */

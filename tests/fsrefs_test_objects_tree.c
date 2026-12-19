@@ -352,12 +352,18 @@ int fsrefs_test_objects_tree_read(
 	libbfio_handle_t *file_io_handle       = NULL;
 	libcerror_error_t *error               = NULL;
 	libfsrefs_file_system_t *file_system   = NULL;
+	libfsrefs_file_system_t *saved_fs      = NULL;
 	libfsrefs_io_handle_t *io_handle       = NULL;
 	libfsrefs_ministore_node_t *root_node  = NULL;
 	libfsrefs_objects_tree_t *objects_tree = NULL;
 	uint8_t *volume_data                   = NULL;
 	size_t volume_data_size                = 0;
 	int result                             = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests        = 6;
+	int test_number                        = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -435,6 +441,28 @@ int fsrefs_test_objects_tree_read(
 	 "result",
 	 result,
 	 1 );
+
+	/* Test get_ministore_tree_by_identifier before read (missing root_node)
+	 */
+	result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+	          objects_tree,
+	          io_handle,
+	          file_io_handle,
+	          0x00000500ULL,
+	          &root_node,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Test regular objects_tree_read
 	 */
@@ -609,6 +637,145 @@ int fsrefs_test_objects_tree_read(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test get_ministore_tree_by_identifier with invalid major_format_version
+	 */
+	io_handle->major_format_version = 99;
+
+	result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+	          objects_tree,
+	          io_handle,
+	          file_io_handle,
+	          0x00000500ULL,
+	          &root_node,
+	          &error );
+
+	io_handle->major_format_version = 1;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_ministore_tree_by_identifier with missing file_system (get_block_offsets fail)
+	 */
+	saved_fs                  = objects_tree->file_system;
+	objects_tree->file_system = NULL;
+
+	result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+	          objects_tree,
+	          io_handle,
+	          file_io_handle,
+	          0x00000500ULL,
+	          &root_node,
+	          &error );
+
+	objects_tree->file_system = saved_fs;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+#if defined( OPTIMIZATION_DISABLED )
+
+	/* Test get_ministore_tree_by_identifier with memset failing
+	 */
+	fsrefs_test_memset_attempts_before_fail = 0;
+
+	result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+	          objects_tree,
+	          io_handle,
+	          file_io_handle,
+	          0x00000500ULL,
+	          &root_node,
+	          &error );
+
+	if( fsrefs_test_memset_attempts_before_fail != -1 )
+	{
+		fsrefs_test_memset_attempts_before_fail = -1;
+
+		if( root_node != NULL )
+		{
+			libfsrefs_ministore_node_free(
+			 &root_node,
+			 NULL );
+		}
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test get_ministore_tree_by_identifier with malloc failing
+		 */
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_objects_tree_get_ministore_tree_by_identifier(
+		          objects_tree,
+		          io_handle,
+		          file_io_handle,
+		          0x00000500ULL,
+		          &root_node,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+
+			if( root_node != NULL )
+			{
+				libfsrefs_ministore_node_free(
+				 &root_node,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	result = libfsrefs_objects_tree_free(
 	          &objects_tree,

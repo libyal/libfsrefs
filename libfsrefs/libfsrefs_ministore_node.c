@@ -519,7 +519,7 @@ int libfsrefs_ministore_node_read_data(
 				 "%s: record: %02" PRIu32 " data offset\t\t: 0x%08" PRIx32 " (0x%08" PRIx32 ")\n",
 				 function,
 				 record_offsets_index,
-				 record_data_offset & 0x0000ffffUL,
+				 (uint32_t) ( record_data_offset & 0x0000ffffUL ),
 				 record_data_offset );
 			}
 		}

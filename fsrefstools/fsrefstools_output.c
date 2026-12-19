@@ -135,10 +135,10 @@ void fsrefstools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBFSREFS_VERSION_STRING );
 }
 
@@ -156,10 +156,10 @@ void fsrefstools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libfsrefs %s",
-         program,
+	 program,
 	 LIBFSREFS_VERSION_STRING,
 	 LIBFSREFS_VERSION_STRING );
 
@@ -193,7 +193,7 @@ void fsrefstools_output_version_detailed_fprint(
 	 ", libfwnt %s",
 	 LIBFWNT_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

@@ -470,6 +470,41 @@ int fsrefs_test_metadata_block_header_read_data(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_FSREFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
+	/* Test libfsrefs_metadata_block_header_read_data with memcpy failing
+	 */
+	io_handle->major_format_version = 3;
+
+	fsrefs_test_memcpy_attempts_before_fail = 0;
+
+	result = libfsrefs_metadata_block_header_read_data(
+	          metadata_block_header,
+	          io_handle,
+	          fsrefs_test_metadata_block_header_data2,
+	          80,
+	          &error );
+
+	if( fsrefs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsrefs_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
 	/* Clean up
 	 */
 	libfsrefs_metadata_block_header_free(
@@ -764,6 +799,39 @@ int fsrefs_test_metadata_block_header_read_file_io_handle(
 	 "result",
 	 result,
 	 1 );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
+	/* Test libfsrefs_metadata_block_header_read_file_io_handle with memcpy failing in read_data
+	 */
+	fsrefs_test_memcpy_attempts_before_fail = 1;
+
+	result = libfsrefs_metadata_block_header_read_file_io_handle(
+	          metadata_block_header,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	if( fsrefs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsrefs_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	io_handle->major_format_version = 99;
 

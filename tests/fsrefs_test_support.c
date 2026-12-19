@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -207,8 +208,13 @@ int fsrefs_test_check_volume_signature(
 {
 	char narrow_source[ 256 ];
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 6;
+	int test_number                 = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -298,31 +304,36 @@ int fsrefs_test_check_volume_signature(
 
 #if defined( HAVE_FSREFS_TEST_MEMORY )
 
-	/* Test libfsrefs_check_volume_signature with malloc failing in libbfio_file_initialize
-	 */
-	fsrefs_test_malloc_attempts_before_fail = 0;
-
-	result = libfsrefs_check_volume_signature(
-	          ( source != NULL ) ? narrow_source : "nonexistent_volume_file",
-	          &error );
-
-	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
 	{
-		fsrefs_test_malloc_attempts_before_fail = -1;
-	}
-	else
-	{
-		FSREFS_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+		/* Test libfsrefs_check_volume_signature with malloc failing
+		 */
+		fsrefs_test_malloc_attempts_before_fail = test_number;
 
-		FSREFS_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+		result = libfsrefs_check_volume_signature(
+		          ( source != NULL ) ? narrow_source : "nonexistent_volume_file",
+		          &error );
 
-		libcerror_error_free(
-		 &error );
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
 #endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
@@ -347,8 +358,13 @@ int fsrefs_test_check_volume_signature_wide(
 {
 	wchar_t wide_source[ 256 ];
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 6;
+	int test_number                 = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -438,31 +454,36 @@ int fsrefs_test_check_volume_signature_wide(
 
 #if defined( HAVE_FSREFS_TEST_MEMORY )
 
-	/* Test libfsrefs_check_volume_signature_wide with malloc failing in libbfio_file_initialize
-	 */
-	fsrefs_test_malloc_attempts_before_fail = 0;
-
-	result = libfsrefs_check_volume_signature_wide(
-	          ( source != NULL ) ? wide_source : L"nonexistent_volume_file",
-	          &error );
-
-	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
 	{
-		fsrefs_test_malloc_attempts_before_fail = -1;
-	}
-	else
-	{
-		FSREFS_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+		/* Test libfsrefs_check_volume_signature_wide with malloc failing
+		 */
+		fsrefs_test_malloc_attempts_before_fail = test_number;
 
-		FSREFS_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+		result = libfsrefs_check_volume_signature_wide(
+		          ( source != NULL ) ? wide_source : L"nonexistent_volume_file",
+		          &error );
 
-		libcerror_error_free(
-		 &error );
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
 #endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
@@ -836,12 +857,17 @@ int main(
      char * const argv[] )
 #endif
 {
+	uint8_t temp_volume_header[ 512 ];
+
+	FILE *temp_file                   = NULL;
 	libcerror_error_t *error          = NULL;
 	system_character_t *option_offset = NULL;
 	system_character_t *source        = NULL;
 	system_integer_t option           = 0;
 	size_t string_length              = 0;
+	size_t write_count                = 0;
 	off64_t volume_offset             = 0;
+	int created_temp_file             = 0;
 	int result                        = 0;
 
 	while( ( option = fsrefs_test_getopt(
@@ -909,6 +935,43 @@ int main(
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 	if( volume_offset == 0 )
 	{
+		if( source == NULL )
+		{
+			if( memory_set(
+			     temp_volume_header,
+			     0,
+			     512 ) == NULL )
+			{
+				goto on_error;
+			}
+			temp_volume_header[ 3 ] = 'R';
+			temp_volume_header[ 4 ] = 'e';
+			temp_volume_header[ 5 ] = 'F';
+			temp_volume_header[ 6 ] = 'S';
+
+			temp_file = file_stream_open(
+			             "fsrefs_test_support.tmp",
+			             FILE_STREAM_BINARY_OPEN_WRITE );
+
+			if( temp_file != NULL )
+			{
+				write_count = file_stream_write(
+				               temp_file,
+				               temp_volume_header,
+				               512 );
+
+				file_stream_close(
+				 temp_file );
+
+				temp_file = NULL;
+
+				if( write_count == 512 )
+				{
+					source            = _SYSTEM_STRING( "fsrefs_test_support.tmp" );
+					created_temp_file = 1;
+				}
+			}
+		}
 		FSREFS_TEST_RUN_WITH_ARGS(
 		 "libfsrefs_check_volume_signature",
 		 fsrefs_test_check_volume_signature,
@@ -927,12 +990,30 @@ int main(
 		 "libfsrefs_check_volume_signature_file_io_handle",
 		 fsrefs_test_check_volume_signature_file_io_handle,
 		 source );
+
+		if( created_temp_file != 0 )
+		{
+			remove(
+			 "fsrefs_test_support.tmp" );
+
+			created_temp_file = 0;
+		}
 	}
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( temp_file != NULL )
+	{
+		file_stream_close(
+		 temp_file );
+	}
+	if( created_temp_file != 0 )
+	{
+		remove(
+		 "fsrefs_test_support.tmp" );
+	}
 	if( error != NULL )
 	{
 		libcerror_error_free(

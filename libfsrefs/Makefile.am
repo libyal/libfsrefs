@@ -92,13 +92,13 @@ libfsrefs_la_LIBADD = \
 libfsrefs_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libfsrefs_definitions.h.in \
 	libfsrefs.rc \
-	libfsrefs.rc.in
+	libfsrefs.rc.in \
+	libfsrefs_definitions.h.in
 
 DISTCLEANFILES = \
-	libfsrefs_definitions.h \
 	libfsrefs.rc \
+	libfsrefs_definitions.h \
 	Makefile \
 	Makefile.in
 

@@ -32,6 +32,7 @@
 #include "fsrefstools_libclocale.h"
 #include "fsrefstools_libfsrefs.h"
 #include "fsrefstools_libuna.h"
+#include "fsrefstools_unused.h"
 #include "info_handle.h"
 
 #if !defined( LIBFSREFS_HAVE_BFIO )
@@ -139,7 +140,7 @@ int fsrefstools_system_string_copy_from_64_bit_in_decimal(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-			 "%s: unsupported character value: %" PRIc_SYSTEM " at index: %d.",
+			 "%s: unsupported character value: %" PRIc_SYSTEM " at index: %" PRIzu ".",
 			 function,
 			 string[ string_index ],
 			 string_index );
@@ -458,6 +459,17 @@ int info_handle_set_volume_offset(
 
 		return( -1 );
 	}
+	if( string == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid string.",
+		 function );
+
+		return( -1 );
+	}
 	string_length = system_string_length(
 	                 string );
 
@@ -499,6 +511,17 @@ int info_handle_open_input(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid info handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( filename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid filename.",
 		 function );
 
 		return( -1 );
@@ -563,7 +586,7 @@ int info_handle_open_input(
 }
 
 /* Closes the input
- * Returns the 0 if successful or -1 on error
+ * Returns 0 if successful or -1 on error
  */
 int info_handle_close_input(
      info_handle_t *info_handle,
@@ -841,7 +864,7 @@ on_error:
  */
 int info_handle_file_entry_fprint(
      info_handle_t *info_handle,
-     libfsrefs_file_entry_t *file_entry,
+     libfsrefs_file_entry_t *file_entry FSREFSTOOLS_ATTRIBUTE_UNUSED,
      const system_character_t *path,
      const system_character_t *file_entry_name,
      libcerror_error_t **error )
@@ -849,6 +872,8 @@ int info_handle_file_entry_fprint(
 	static char *function         = "info_handle_file_entry_fprint";
 	size_t file_entry_name_length = 0;
 	size_t path_length            = 0;
+
+	FSREFSTOOLS_UNREFERENCED_PARAMETER( file_entry )
 
 	if( info_handle == NULL )
 	{

@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -289,6 +290,8 @@ on_error:
 int fsrefs_test_node_record_read_data(
      void )
 {
+	uint8_t test_data[ 176 ];
+
 	libcerror_error_t *error             = NULL;
 	libfsrefs_node_record_t *node_record = NULL;
 	int result                           = 0;
@@ -403,8 +406,166 @@ int fsrefs_test_node_record_read_data(
 	libcerror_error_free(
 	 &error );
 
-/* TODO: Test error case where data is invalid
- */
+	/* Test regular case with zero value data size
+	 */
+	if( memory_copy(
+	     test_data,
+	     fsrefs_test_node_record_data1,
+	     176 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 12 ] = 0x00;
+	test_data[ 13 ] = 0x00;
+
+	result = libfsrefs_node_record_read_data(
+	          node_record,
+	          test_data,
+	          176,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "node_record->value_data",
+	 node_record->value_data );
+
+	FSREFS_TEST_ASSERT_EQUAL_UINT16(
+	 "node_record->value_data_size",
+	 node_record->value_data_size,
+	 0 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test invalid key data offset
+	 */
+	if( memory_copy(
+	     test_data,
+	     fsrefs_test_node_record_data1,
+	     176 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 4 ] = 0x04;
+	test_data[ 5 ] = 0x00;
+
+	result = libfsrefs_node_record_read_data(
+	          node_record,
+	          test_data,
+	          176,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid key data size
+	 */
+	if( memory_copy(
+	     test_data,
+	     fsrefs_test_node_record_data1,
+	     176 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 6 ] = 0xff;
+	test_data[ 7 ] = 0x00;
+
+	result = libfsrefs_node_record_read_data(
+	          node_record,
+	          test_data,
+	          176,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid value data offset
+	 */
+	if( memory_copy(
+	     test_data,
+	     fsrefs_test_node_record_data1,
+	     176 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 10 ] = 0x04;
+	test_data[ 11 ] = 0x00;
+
+	result = libfsrefs_node_record_read_data(
+	          node_record,
+	          test_data,
+	          176,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid value data size
+	 */
+	if( memory_copy(
+	     test_data,
+	     fsrefs_test_node_record_data1,
+	     176 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	test_data[ 12 ] = 0xff;
+	test_data[ 13 ] = 0x00;
+
+	result = libfsrefs_node_record_read_data(
+	          node_record,
+	          test_data,
+	          176,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */

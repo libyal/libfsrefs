@@ -35,12 +35,15 @@
 #include "fsrefs_test_libfsrefs.h"
 #include "fsrefs_test_macros.h"
 #include "fsrefs_test_memory.h"
+#include "fsrefs_test_rwlock.h"
 #include "fsrefs_test_unused.h"
 
 #include "../libfsrefs/libfsrefs_directory_entry.h"
+#include "../libfsrefs/libfsrefs_directory_object.h"
 #include "../libfsrefs/libfsrefs_file_entry.h"
 #include "../libfsrefs/libfsrefs_file_system.h"
 #include "../libfsrefs/libfsrefs_io_handle.h"
+#include "../libfsrefs/libfsrefs_ministore_node.h"
 #include "../libfsrefs/libfsrefs_objects_tree.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT )
@@ -420,6 +423,51 @@ int fsrefs_test_file_entry_initialize(
 	}
 #endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
+#if defined( HAVE_FSREFS_TEST_RWLOCK )
+
+	/* Test libfsrefs_file_entry_initialize with pthread_rwlock_init failing
+	 */
+	fsrefs_test_pthread_rwlock_init_attempts_before_fail = 0;
+
+	result = libfsrefs_file_entry_initialize(
+	          &file_entry,
+	          io_handle,
+	          file_io_handle,
+	          objects_tree,
+	          NULL,
+	          &error );
+
+	if( fsrefs_test_pthread_rwlock_init_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_init_attempts_before_fail = -1;
+
+		if( file_entry != NULL )
+		{
+			libfsrefs_file_entry_free(
+			 &file_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NULL(
+		 "file_entry",
+		 file_entry );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+
 	/* Clean up
 	 */
 	libfsrefs_objects_tree_free(
@@ -489,8 +537,17 @@ on_error:
 int fsrefs_test_file_entry_free(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error               = NULL;
+	int result                             = 0;
+
+#if defined( HAVE_FSREFS_TEST_RWLOCK )
+	libbfio_handle_t *file_io_handle       = NULL;
+	libfsrefs_file_entry_t *file_entry     = NULL;
+	libfsrefs_file_system_t *file_system   = NULL;
+	libfsrefs_io_handle_t *io_handle       = NULL;
+	libfsrefs_objects_tree_t *objects_tree = NULL;
+	uint8_t *volume_data                   = NULL;
+#endif
 
 	/* Test error cases
 	 */
@@ -510,6 +567,79 @@ int fsrefs_test_file_entry_free(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_FSREFS_TEST_RWLOCK )
+
+	result = fsrefs_test_file_entry_open_synthetic(
+	          &volume_data,
+	          &file_io_handle,
+	          &io_handle,
+	          &file_system,
+	          &objects_tree,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_entry_initialize(
+	          &file_entry,
+	          io_handle,
+	          file_io_handle,
+	          objects_tree,
+	          NULL,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test libfsrefs_file_entry_free with pthread_rwlock_destroy failing
+	 */
+	fsrefs_test_pthread_rwlock_destroy_attempts_before_fail = 0;
+
+	result = libfsrefs_file_entry_free(
+	          &file_entry,
+	          &error );
+
+	if( fsrefs_test_pthread_rwlock_destroy_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_destroy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	libfsrefs_objects_tree_free(
+	 &objects_tree,
+	 NULL );
+	libfsrefs_file_system_free(
+	 &file_system,
+	 NULL );
+	libfsrefs_io_handle_free(
+	 &io_handle,
+	 NULL );
+	fsrefs_test_close_file_io_handle(
+	 &file_io_handle,
+	 NULL );
+	memory_free(
+	 volume_data );
+
+	volume_data = NULL;
+
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+
 	return( 1 );
 
 on_error:
@@ -518,6 +648,44 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( HAVE_FSREFS_TEST_RWLOCK )
+	if( file_entry != NULL )
+	{
+		libfsrefs_file_entry_free(
+		 &file_entry,
+		 NULL );
+	}
+	if( objects_tree != NULL )
+	{
+		libfsrefs_objects_tree_free(
+		 &objects_tree,
+		 NULL );
+	}
+	if( file_system != NULL )
+	{
+		libfsrefs_file_system_free(
+		 &file_system,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsrefs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		fsrefs_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( volume_data != NULL )
+	{
+		memory_free(
+		 volume_data );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+
 	return( 0 );
 }
 
@@ -741,6 +909,7 @@ int fsrefs_test_file_entry_getters(
 	libfsrefs_file_entry_t *subdir_entry    = NULL;
 	libfsrefs_file_system_t *file_system    = NULL;
 	libfsrefs_io_handle_t *io_handle        = NULL;
+	libfsrefs_ministore_node_t *saved_node  = NULL;
 	libfsrefs_objects_tree_t *objects_tree  = NULL;
 	uint8_t *volume_data                    = NULL;
 	size_t utf16_name_size                  = 0;
@@ -1506,6 +1675,621 @@ int fsrefs_test_file_entry_getters(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test get_number_of_sub_file_entries when directory_object has missing root_node
+	 */
+	saved_node = ( (libfsrefs_internal_file_entry_t *) root_entry )->directory_object->root_node;
+	( (libfsrefs_internal_file_entry_t *) root_entry )->directory_object->root_node = NULL;
+
+	result = libfsrefs_file_entry_get_number_of_sub_file_entries(
+	          root_entry,
+	          &number_of_sub_file_entries,
+	          &error );
+
+	( (libfsrefs_internal_file_entry_t *) root_entry )->directory_object->root_node = saved_node;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test get_sub_file_entry_by_index with malloc failing
+	 */
+	fsrefs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsrefs_file_entry_get_sub_file_entry_by_index(
+	          root_entry,
+	          0,
+	          &nested_entry,
+	          &error );
+
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
+
+		if( nested_entry != NULL )
+		{
+			libfsrefs_file_entry_free(
+			 &nested_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+
+#if defined( HAVE_FSREFS_TEST_RWLOCK )
+
+	/* Test getters with pthread_rwlock_rdlock and pthread_rwlock_unlock failing
+	 */
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_creation_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_creation_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_modification_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_modification_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_access_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_access_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_entry_modification_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_entry_modification_time(
+	          subdir_entry,
+	          &filetime,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_file_attribute_flags(
+	          subdir_entry,
+	          &file_attribute_flags,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_file_attribute_flags(
+	          subdir_entry,
+	          &file_attribute_flags,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf8_name_size(
+	          subdir_entry,
+	          &utf8_name_size,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf8_name_size(
+	          subdir_entry,
+	          &utf8_name_size,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf8_name(
+	          subdir_entry,
+	          utf8_name,
+	          64,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf8_name(
+	          subdir_entry,
+	          utf8_name,
+	          64,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf16_name_size(
+	          subdir_entry,
+	          &utf16_name_size,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf16_name_size(
+	          subdir_entry,
+	          &utf16_name_size,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf16_name(
+	          subdir_entry,
+	          utf16_name,
+	          64,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_utf16_name(
+	          subdir_entry,
+	          utf16_name,
+	          64,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_number_of_sub_file_entries(
+	          root_entry,
+	          &number_of_sub_file_entries,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_number_of_sub_file_entries(
+	          root_entry,
+	          &number_of_sub_file_entries,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_sub_file_entry_by_index(
+	          root_entry,
+	          1,
+	          &nested_entry,
+	          &error );
+	if( fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+
+		if( nested_entry != NULL )
+		{
+			libfsrefs_file_entry_free(
+			 &nested_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+	result = libfsrefs_file_entry_get_sub_file_entry_by_index(
+	          root_entry,
+	          1,
+	          &nested_entry,
+	          &error );
+	if( nested_entry != NULL )
+	{
+		libfsrefs_file_entry_free(
+		 &nested_entry,
+		 NULL );
+	}
+	if( fsrefs_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		fsrefs_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
 
 	/* Clean up (free child entries before parent)
 	 */

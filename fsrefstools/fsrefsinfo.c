@@ -116,17 +116,17 @@ int main( int argc, char * const argv[] )
 	const char *description = \
 		"Use fsrefsinfo to determine information about a Resiliant File System (ReFS) volume.";
 
-	fsrefstools_option_t options[ ] = {
+	fsrefstools_option_t options[] = {
 		{ 'h', NULL, "shows this help" },
 		{ 'H', NULL, "shows the file system hierarchy" },
 		{ 'o', "offset", "specify the volume offset in bytes" },
 		{ 'v', NULL, "verbose output to stderr" },
 		{ 'V', NULL, "print version" },
-		{ 0, "source", "the source volume" },
+		{ 0, "source", "the source volume" }
 	};
 	system_character_t options_string[ 32 ];
 
-	libfsrefs_error_t *error                 = NULL;
+	libcerror_error_t *error                 = NULL;
 	system_character_t *option_volume_offset = NULL;
 	system_character_t *source               = NULL;
 	char *program                            = "fsrefsinfo";

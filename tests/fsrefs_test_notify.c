@@ -209,19 +209,19 @@ int main(
 
 	FSREFS_TEST_RUN(
 	 "libfsrefs_notify_set_verbose",
-	 fsrefs_test_notify_set_verbose )
+	 fsrefs_test_notify_set_verbose );
 
 	FSREFS_TEST_RUN(
 	 "libfsrefs_notify_set_stream",
-	 fsrefs_test_notify_set_stream )
+	 fsrefs_test_notify_set_stream );
 
 	FSREFS_TEST_RUN(
 	 "libfsrefs_notify_stream_open",
-	 fsrefs_test_notify_stream_open )
+	 fsrefs_test_notify_stream_open );
 
 	FSREFS_TEST_RUN(
 	 "libfsrefs_notify_stream_close",
-	 fsrefs_test_notify_stream_close )
+	 fsrefs_test_notify_stream_close );
 
 	return( EXIT_SUCCESS );
 

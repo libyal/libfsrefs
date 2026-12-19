@@ -33,10 +33,10 @@ DPKG_FILES = \
 	dpkg/compat \
 	dpkg/control \
 	dpkg/copyright \
-	dpkg/rules \
 	dpkg/libfsrefs-dev.install \
-	dpkg/libfsrefs.install \
 	dpkg/libfsrefs-tools.install \
+	dpkg/libfsrefs.install \
+	dpkg/rules \
 	dpkg/source/format
 
 GETTEXT_FILES = \

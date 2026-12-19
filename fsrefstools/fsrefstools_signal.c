@@ -42,8 +42,6 @@ void (*fsrefstools_signal_signal_handler)( fsrefstools_signal_t ) = NULL;
 BOOL WINAPI fsrefstools_signal_handler(
              fsrefstools_signal_t signal )
 {
-	static char *function = "fsrefstools_signal_handler";
-
 	switch( signal )
 	{
 		/* use Ctrl+C or Ctrl+Break to simulate SERVICE_CONTROL_STOP in debug mode

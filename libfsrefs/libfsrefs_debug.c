@@ -271,7 +271,7 @@ int libfsrefs_debug_print_guid_value(
      uint32_t string_format_flags,
      libcerror_error_t **error )
 {
-	system_character_t guid_string[ 48 ];
+	char guid_string[ 48 ];
 
 	libfguid_identifier_t *guid = NULL;
 	static char *function       = "libfsrefs_debug_print_guid_value";
@@ -465,7 +465,7 @@ int libfsrefs_debug_print_utf16_string_value(
 			goto on_error;
 		}
 		libcnotify_printf(
-		 " %s",
+		 " %" PRIs_SYSTEM "",
 		 string );
 
 		memory_free(

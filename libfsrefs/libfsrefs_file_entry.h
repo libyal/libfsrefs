@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFSREFS_FILE_ENTRY_H )
-#define _LIBFSREFS_FILE_ENTRY_H
+#if !defined( _LIBFSREFS_INTERNAL_FILE_ENTRY_H )
+#define _LIBFSREFS_INTERNAL_FILE_ENTRY_H
 
 #include <common.h>
 #include <types.h>
@@ -174,5 +174,5 @@ int libfsrefs_file_entry_get_size(
 }
 #endif
 
-#endif /* !defined( _LIBFSREFS_FILE_ENTRY_H ) */
+#endif /* !defined( _LIBFSREFS_INTERNAL_FILE_ENTRY_H ) */
 

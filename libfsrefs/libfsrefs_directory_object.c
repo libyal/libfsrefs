@@ -255,7 +255,6 @@ int libfsrefs_directory_object_free(
 	return( result );
 }
 
-
 /* Checks if this is the first time the node block is being read
  * Returns 1 if successful or -1 on error
  */

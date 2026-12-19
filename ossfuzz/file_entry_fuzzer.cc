@@ -51,9 +51,9 @@ int libfsrefs_volume_open_file_io_handle(
  * Returns 1 if successful or -1 on error
  */
 int file_entry_decode_fuzzer(
-      libfsrefs_file_entry_t *file_entry )
+     libfsrefs_file_entry_t *file_entry )
 {
-	uint8_t utf8_string[ 64 ] = { 0 };
+	uint8_t utf8_string[ 64 ]   = { 0 };
 	uint16_t utf16_string[ 32 ] = { 0 };
 
 	size_t utf8_string_size        = 0;
@@ -203,7 +203,7 @@ int LLVMFuzzerTestOneInput(
 		{
 			for( sub_file_entry_index = 0;
 			     ( sub_file_entry_index < number_of_sub_file_entries )
-			   && ( sub_file_entry_index < FUZZER_FILE_ENTRY_LIMIT );
+			  && ( sub_file_entry_index < FUZZER_FILE_ENTRY_LIMIT );
 			     sub_file_entry_index++ )
 			{
 				file_entry = NULL;

@@ -1,5 +1,5 @@
 /*
- * Objects tree functions
+ * File system functions
  *
  * Copyright (C) 2012-2026, Joachim Metz <joachim.metz@gmail.com>
  *

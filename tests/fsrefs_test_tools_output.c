@@ -89,7 +89,7 @@ int main(
 
 	FSREFS_TEST_RUN(
 	 "fsrefstools_output_initialize",
-	 fsrefs_test_tools_output_initialize )
+	 fsrefs_test_tools_output_initialize );
 
 	/* TODO add tests for fsrefstools_output_copyright_fprint
 	 * TODO add tests for fsrefstools_output_version_fprint

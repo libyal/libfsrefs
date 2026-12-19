@@ -75,8 +75,8 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for fsrefstools_signal_initialize_memory_debug
-	 */
+/* TODO add tests for fsrefstools_signal_initialize_memory_debug
+ */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -188,7 +188,7 @@ int main(
 
 	FSREFS_TEST_RUN(
 	 "fsrefstools_signal_handler",
-	 fsrefs_test_tools_signal_handler )
+	 fsrefs_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
@@ -201,11 +201,11 @@ int main(
 
 	FSREFS_TEST_RUN(
 	 "fsrefstools_signal_attach",
-	 fsrefs_test_tools_signal_attach )
+	 fsrefs_test_tools_signal_attach );
 
 	FSREFS_TEST_RUN(
 	 "fsrefstools_signal_detach",
-	 fsrefs_test_tools_signal_detach )
+	 fsrefs_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 

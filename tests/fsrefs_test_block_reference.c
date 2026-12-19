@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -286,6 +287,8 @@ on_error:
 int fsrefs_test_block_reference_read_data(
      void )
 {
+	uint8_t invalid_data[ 24 ];
+
 	libcerror_error_t *error                     = NULL;
 	libfsrefs_block_reference_t *block_reference = NULL;
 	libfsrefs_io_handle_t *io_handle             = NULL;
@@ -441,8 +444,61 @@ int fsrefs_test_block_reference_read_data(
 	libcerror_error_free(
 	 &error );
 
-/* TODO: Test error case where data is invalid
- */
+	/* Test unsupported format version
+	 */
+	io_handle->major_format_version = 2;
+
+	result = libfsrefs_block_reference_read_data(
+	          block_reference,
+	          io_handle,
+	          fsrefs_test_block_reference_data1,
+	          24,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->major_format_version = 1;
+
+	/* Test unsupported checksum type
+	 */
+	if( memory_copy(
+	     invalid_data,
+	     fsrefs_test_block_reference_data1,
+	     24 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	invalid_data[ 10 ] = 0xff;
+
+	result = libfsrefs_block_reference_read_data(
+	          block_reference,
+	          io_handle,
+	          invalid_data,
+	          24,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */

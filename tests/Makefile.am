@@ -201,6 +201,7 @@ fsrefs_test_file_entry_SOURCES = \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
 	fsrefs_test_memory.c fsrefs_test_memory.h \
+	fsrefs_test_rwlock.c fsrefs_test_rwlock.h \
 	fsrefs_test_unused.h
 
 fsrefs_test_file_entry_LDADD = \
@@ -400,6 +401,7 @@ fsrefs_test_support_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsrefs_test_tools_info_handle_SOURCES = \
+	../fsrefstools/fsrefstools_unused.h \
 	../fsrefstools/info_handle.c ../fsrefstools/info_handle.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_macros.h \
@@ -465,6 +467,7 @@ fsrefs_test_volume_SOURCES = \
 	fsrefs_test_libuna.h \
 	fsrefs_test_macros.h \
 	fsrefs_test_memory.c fsrefs_test_memory.h \
+	fsrefs_test_rwlock.c fsrefs_test_rwlock.h \
 	fsrefs_test_unused.h \
 	fsrefs_test_volume.c
 

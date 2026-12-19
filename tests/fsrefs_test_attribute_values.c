@@ -400,6 +400,11 @@ int fsrefs_test_attribute_values_read_non_resident(
 	libfsrefs_io_handle_t *io_handle               = NULL;
 	int result                                     = 0;
 
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                = 12;
+	int test_number                                = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = libfsrefs_io_handle_initialize(
@@ -630,6 +635,71 @@ int fsrefs_test_attribute_values_read_non_resident(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	result = fsrefs_test_attribute_values_build_non_resident_data(
+	          test_data,
+	          232 );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsrefs_attribute_values_read_non_resident with malloc failing
+		 */
+		result = libfsrefs_attribute_values_free(
+		          &attribute_values,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsrefs_attribute_values_initialize(
+		          &attribute_values,
+		          &error );
+
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_attribute_values_read_non_resident(
+		          attribute_values,
+		          io_handle,
+		          test_data,
+		          232,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */
@@ -1181,6 +1251,73 @@ int fsrefs_test_attribute_values_read_node_record(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test libfsrefs_attribute_values_read_node_record with malloc failing
+	 */
+	node_record->flags           = 0;
+	node_record->value_data      = resident_data;
+	node_record->value_data_size = 80;
+
+	fsrefs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsrefs_attribute_values_read_node_record(
+	          attribute_values,
+	          io_handle,
+	          node_record,
+	          &error );
+
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
+	/* Test libfsrefs_attribute_values_read_node_record with memcpy failing
+	 */
+	fsrefs_test_memcpy_attempts_before_fail = 0;
+
+	result = libfsrefs_attribute_values_read_node_record(
+	          attribute_values,
+	          io_handle,
+	          node_record,
+	          &error );
+
+	if( fsrefs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsrefs_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

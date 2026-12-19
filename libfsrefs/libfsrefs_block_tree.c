@@ -401,7 +401,7 @@ int libfsrefs_block_tree_insert_block_descriptor_by_offset(
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
 				 "%s: unable to set sub node at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
 				 offset,

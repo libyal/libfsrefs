@@ -432,6 +432,39 @@ int fsrefs_test_file_system_read_superblock(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test libfsrefs_file_system_read_superblock with malloc failing
+	 */
+	fsrefs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsrefs_file_system_read_superblock(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          30 * 16384,
+	          &error );
+
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	result = libfsrefs_file_system_free(
@@ -513,6 +546,11 @@ int fsrefs_test_file_system_read_checkpoints(
 	size_t volume_data_size                = 0;
 	int number_of_ministore_trees          = 0;
 	int result                             = 0;
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests        = 16;
+	int test_number                        = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -874,6 +912,304 @@ int fsrefs_test_file_system_read_checkpoints(
 	 &error );
 
 	volume_data[ ( 37 * 16384 ) + 48 + 40 + 13 ] = 0x02;
+
+	/* Test read_container_trees with tree 8 missing is_root flag (point tree 8 to block 38)
+	 */
+	result = libfsrefs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ ( 31 * 16384 ) + 184 + ( 8 * 24 ) ] ),
+	 (uint64_t) 38 );
+
+	result = libfsrefs_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_superblock(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          30 * 16384,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_checkpoints(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_container_trees(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test read_container_trees with tree 8 unreadable (point tree 8 to zeroed block 39)
+	 */
+	result = libfsrefs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ ( 31 * 16384 ) + 184 + ( 8 * 24 ) ] ),
+	 (uint64_t) 39 );
+
+	result = libfsrefs_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_superblock(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          30 * 16384,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_checkpoints(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_container_trees(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test get_ministore_tree with malloc failing
+	 */
+	fsrefs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsrefs_file_system_get_ministore_tree(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &root_node,
+	          &error );
+
+	if( fsrefs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsrefs_test_malloc_attempts_before_fail = -1;
+
+		if( root_node != NULL )
+		{
+			libfsrefs_ministore_node_free(
+			 &root_node,
+			 NULL );
+		}
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
+
+	/* Restore tree 8 block reference to block 37
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ ( 31 * 16384 ) + 184 + ( 8 * 24 ) ] ),
+	 (uint64_t) 37 );
+
+	result = libfsrefs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test read_checkpoints with corrupt secondary checkpoint (block 32)
+	 */
+	volume_data[ ( 32 * 16384 ) + 48 + 11 ] = 0xff;
+
+	result = libfsrefs_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_superblock(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          30 * 16384,
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsrefs_file_system_read_checkpoints(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	volume_data[ ( 32 * 16384 ) + 48 + 11 ] = 0;
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSREFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSREFS_TEST_MEMORY )
+
+	/* Test read_checkpoints with malloc failing (primary and secondary checkpoint init)
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fsrefs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsrefs_file_system_read_checkpoints(
+		          file_system,
+		          io_handle,
+		          file_io_handle,
+		          &error );
+
+		if( fsrefs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsrefs_test_malloc_attempts_before_fail = -1;
+
+			result = libfsrefs_file_system_free(
+			          &file_system,
+			          &error );
+
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libfsrefs_file_system_initialize(
+			          &file_system,
+			          &error );
+
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libfsrefs_file_system_read_superblock(
+			          file_system,
+			          io_handle,
+			          file_io_handle,
+			          30 * 16384,
+			          &error );
+
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		else
+		{
+			FSREFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSREFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
 	result = libfsrefs_file_system_free(
 	          &file_system,

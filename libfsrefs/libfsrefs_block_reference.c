@@ -155,9 +155,9 @@ int libfsrefs_block_reference_read_data(
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	size_t data_offset           = 0;
+	uint16_t checksum_data_size  = 0;
 	uint16_t value_16bit         = 0;
 	uint8_t checksum_data_offset = 0;
-	uint16_t checksum_data_size  = 0;
 #endif
 
 	if( block_reference == NULL )
@@ -401,7 +401,7 @@ int libfsrefs_block_reference_read_data(
 		 checksum_data_size,
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 
-/* TODO
+		/* TODO
 		data_offset += checksum_data_size;
 
 		if( data_offset < data_size )
@@ -414,7 +414,7 @@ int libfsrefs_block_reference_read_data(
 			 data_size - data_offset,
 			 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 		}
-*/
+		*/
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 

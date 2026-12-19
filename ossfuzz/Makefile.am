@@ -16,9 +16,9 @@ bin_PROGRAMS = \
 	volume_fuzzer
 
 file_entry_fuzzer_SOURCES = \
+	file_entry_fuzzer.cc \
 	ossfuzz_libbfio.h \
-	ossfuzz_libfsrefs.h \
-	file_entry_fuzzer.cc
+	ossfuzz_libfsrefs.h
 
 file_entry_fuzzer_LDADD = \
 	@LIB_FUZZING_ENGINE@ \
