@@ -24,30 +24,45 @@
 
 #include <common.h>
 
+#include "fsrefs_test_extern.h"
+#include "fsrefs_test_libfsrefs.h"
+
 #if defined( __cplusplus )
 extern "C" {
 #endif
 
+#if defined( LIBFSREFS_HAVE_MULTI_THREAD_SUPPORT )
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
-#if defined( HAVE_MULTI_THREAD_SUPPORT ) && defined( HAVE_PTHREAD_H ) && !defined( WINAPI ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) && !defined( LIBFSREFS_DLL_IMPORT )
+#define HAVE_FSREFS_TEST_RWLOCK_HOOK	1
+#endif
+#endif
 
-#define HAVE_FSREFS_TEST_RWLOCK	1
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK )
 
-extern int fsrefs_test_pthread_rwlock_init_attempts_before_fail;
+FSREFS_TEST_INTERNAL \
+int fsrefs_test_pthread_rwlock_init_attempts_before_fail;
 
-extern int fsrefs_test_pthread_rwlock_destroy_attempts_before_fail;
+FSREFS_TEST_INTERNAL \
+int fsrefs_test_pthread_rwlock_destroy_attempts_before_fail;
 
-extern int fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail;
+FSREFS_TEST_INTERNAL \
+int fsrefs_test_pthread_rwlock_rdlock_attempts_before_fail;
 
-extern int fsrefs_test_pthread_rwlock_wrlock_attempts_before_fail;
+FSREFS_TEST_INTERNAL \
+int fsrefs_test_pthread_rwlock_wrlock_attempts_before_fail;
 
-extern int fsrefs_test_pthread_rwlock_unlock_attempts_before_fail;
+#if defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
 
-#endif /* defined( HAVE_MULTI_THREAD_SUPPORT ) && defined( HAVE_PTHREAD_H ) && !defined( WINAPI ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) && !defined( LIBFSREFS_DLL_IMPORT ) */
-#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
+FSREFS_TEST_INTERNAL \
+int fsrefs_test_pthread_rwlock_unlock_attempts_before_fail;
+
+#endif /* defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
+
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) */
 
 #if defined( __cplusplus )
 }
 #endif
 
 #endif /* !defined( _FSREFS_TEST_RWLOCK_H ) */
+

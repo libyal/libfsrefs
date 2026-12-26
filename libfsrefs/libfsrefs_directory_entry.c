@@ -832,7 +832,7 @@ int libfsrefs_directory_entry_read_node_record(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
-		 "%s: invalid directory entry - namd data value already set.",
+		 "%s: invalid directory entry - name data value already set.",
 		 function );
 
 		return( -1 );

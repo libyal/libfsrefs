@@ -65,7 +65,7 @@ struct libfsrefs_io_handle
 	 */
 	size64_t container_size;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };

@@ -224,7 +224,7 @@ consists of:
 |===
 | Offset | Size | Value | Description
 | 0 | 8 | | Block number
-4+| _Checkum descriptor_
+4+| _Checksum descriptor_
 | 8 | 2 | 0x00 | [yellow-background]*Unknown (empty values)*
 | 10 | 1 | | Checksum type
 | 11 | 1 | | Checksum data offset +
@@ -246,7 +246,7 @@ consists of:
 | 8 | 8 | | Second block number
 | 16 | 8 | | Third block number
 | 24 | 8 | | Fourth block number
-4+| _Checkum descriptor_
+4+| _Checksum descriptor_
 | 32 | 2 | 0x00 | [yellow-background]*Unknown (empty values)*
 | 34 | 1 | | Checksum type
 | 35 | 1 | | Checksum data offset +

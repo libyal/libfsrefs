@@ -641,7 +641,7 @@ int libfsrefs_directory_object_read_node(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve irectory object: 0x%08" PRIx64 " sub node: %d block offsets.",
+				 "%s: unable to retrieve directory object: 0x%08" PRIx64 " sub node: %d block offsets.",
 				 function,
 				 directory_object->object_identifier,
 				 record_index );

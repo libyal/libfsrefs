@@ -995,8 +995,6 @@ int main(
 		{
 			remove(
 			 "fsrefs_test_support.tmp" );
-
-			created_temp_file = 0;
 		}
 	}
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */

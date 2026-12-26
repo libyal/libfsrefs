@@ -1041,7 +1041,7 @@ int fsrefs_test_file_entry_getters(
 	 result,
 	 0 );
 
-	/* Test sub file entry enumeration on root directory
+	/* Test sub file entry enumberation on root directory
 	 */
 	result = libfsrefs_file_entry_get_number_of_sub_file_entries(
 	          root_entry,

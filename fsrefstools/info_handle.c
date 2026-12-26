@@ -1260,7 +1260,7 @@ int info_handle_file_system_hierarchy_fprint(
 	{
 		fprintf(
 		 info_handle->notify_stream,
-		 "Resiliant File System (ReFS) information:\n\n" );
+		 "Resilient File System (ReFS) information:\n\n" );
 
 		fprintf(
 		 info_handle->notify_stream,
@@ -1356,7 +1356,7 @@ int info_handle_volume_fprint(
 	}
 	fprintf(
 	 info_handle->notify_stream,
-	 "Resiliant File System (ReFS) information:\n\n" );
+	 "Resilient File System (ReFS) information:\n\n" );
 
 	fprintf(
 	 info_handle->notify_stream,

@@ -1,5 +1,5 @@
 /*
- * Shows information obtained from a Resiliant File System (ReFS) volume.
+ * Shows information obtained from a Resilient File System (ReFS) volume.
  *
  * Copyright (C) 2012-2026, Joachim Metz <joachim.metz@gmail.com>
  *
@@ -114,7 +114,7 @@ int main( int argc, char * const argv[] )
 #endif
 {
 	const char *description = \
-		"Use fsrefsinfo to determine information about a Resiliant File System (ReFS) volume.";
+		"Use fsrefsinfo to determine information about a Resilient File System (ReFS) volume.";
 
 	fsrefstools_option_t options[] = {
 		{ 'h', NULL, "shows this help" },

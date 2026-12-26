@@ -194,6 +194,10 @@
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}"
 			>
 			<File
+				RelativePath="..\..\fsrefstools\fsrefstools_unused.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\fsrefstools\info_handle.h"
 				>
 			</File>

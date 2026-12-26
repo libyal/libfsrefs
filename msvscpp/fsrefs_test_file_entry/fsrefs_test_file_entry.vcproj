@@ -180,7 +180,15 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\fsrefs_test_functions.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\fsrefs_test_memory.c"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\fsrefs_test_rwlock.c"
 				>
 			</File>
 		</Filter>
@@ -189,6 +197,18 @@
 			Filter="h;hpp;hxx;hm;inl;inc;xsd"
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}"
 			>
+			<File
+				RelativePath="..\..\tests\fsrefs_test_extern.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\fsrefs_test_functions.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\fsrefs_test_libbfio.h"
+				>
+			</File>
 			<File
 				RelativePath="..\..\tests\fsrefs_test_libcerror.h"
 				>
@@ -203,6 +223,10 @@
 			</File>
 			<File
 				RelativePath="..\..\tests\fsrefs_test_memory.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\fsrefs_test_rwlock.h"
 				>
 			</File>
 			<File

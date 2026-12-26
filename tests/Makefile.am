@@ -194,6 +194,7 @@ fsrefs_test_error_LDADD = \
 	../libfsrefs/libfsrefs.la
 
 fsrefs_test_file_entry_SOURCES = \
+	fsrefs_test_extern.h \
 	fsrefs_test_file_entry.c \
 	fsrefs_test_functions.c fsrefs_test_functions.h \
 	fsrefs_test_libbfio.h \

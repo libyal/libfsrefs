@@ -684,7 +684,7 @@ int libfsrefs_attribute_values_read_node_record(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
-		 "%s: invalid attribute values - namd data value already set.",
+		 "%s: invalid attribute values - name data value already set.",
 		 function );
 
 		return( -1 );
