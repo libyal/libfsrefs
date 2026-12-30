@@ -1462,17 +1462,11 @@ int info_handle_volume_fprint(
 
 		return( -1 );
 	}
-	else if( result != 0 )
-	{
-		fprintf(
-		 info_handle->notify_stream,
-		 " %" PRIu8 ".%" PRIu8 "",
-		 major_version,
-		 minor_version );
-	}
 	fprintf(
 	 info_handle->notify_stream,
-	 "\n" );
+	 " %" PRIu8 ".%" PRIu8 "\n",
+	 major_version,
+	 minor_version );
 
 	if( libfsrefs_volume_get_serial_number(
 	     info_handle->input_volume,

@@ -35,6 +35,7 @@ check_PROGRAMS = \
 	fsrefs_test_block_tree_node \
 	fsrefs_test_checkpoint \
 	fsrefs_test_data_run \
+	fsrefs_test_debug \
 	fsrefs_test_directory_entry \
 	fsrefs_test_directory_object \
 	fsrefs_test_error \
@@ -49,6 +50,7 @@ check_PROGRAMS = \
 	fsrefs_test_objects_tree \
 	fsrefs_test_superblock \
 	fsrefs_test_support \
+	fsrefs_test_tools_getopt \
 	fsrefs_test_tools_info_handle \
 	fsrefs_test_tools_output \
 	fsrefs_test_tools_signal \
@@ -147,6 +149,28 @@ fsrefs_test_data_run_SOURCES = \
 	fsrefs_test_unused.h
 
 fsrefs_test_data_run_LDADD = \
+	../libfsrefs/libfsrefs.la \
+	@LIBCERROR_LIBADD@
+
+fsrefs_test_debug_SOURCES = \
+	fsrefs_test_debug.c \
+	fsrefs_test_functions.c fsrefs_test_functions.h \
+	fsrefs_test_libbfio.h \
+	fsrefs_test_libcerror.h \
+	fsrefs_test_libfsrefs.h \
+	fsrefs_test_macros.h \
+	fsrefs_test_memory.c fsrefs_test_memory.h \
+	fsrefs_test_unused.h
+
+fsrefs_test_debug_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsrefs/libfsrefs.la \
 	@LIBCERROR_LIBADD@
 
@@ -321,6 +345,7 @@ fsrefs_test_node_record_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsrefs_test_notify_SOURCES = \
+	fsrefs_test_function_hooks.c fsrefs_test_function_hooks.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
@@ -401,10 +426,24 @@ fsrefs_test_support_LDADD = \
 	../libfsrefs/libfsrefs.la \
 	@LIBCERROR_LIBADD@
 
+fsrefs_test_tools_getopt_SOURCES = \
+	../fsrefstools/fsrefstools_getopt.c ../fsrefstools/fsrefstools_getopt.h \
+	fsrefs_test_libcerror.h \
+	fsrefs_test_macros.h \
+	fsrefs_test_tools_getopt.c \
+	fsrefs_test_unused.h
+
+fsrefs_test_tools_getopt_LDADD = \
+	../libfsrefs/libfsrefs.la \
+	@LIBCERROR_LIBADD@
+
 fsrefs_test_tools_info_handle_SOURCES = \
 	../fsrefstools/fsrefstools_unused.h \
 	../fsrefstools/info_handle.c ../fsrefstools/info_handle.h \
+	fsrefs_test_functions.c fsrefs_test_functions.h \
+	fsrefs_test_libbfio.h \
 	fsrefs_test_libcerror.h \
+	fsrefs_test_libfsrefs.h \
 	fsrefs_test_macros.h \
 	fsrefs_test_memory.c fsrefs_test_memory.h \
 	fsrefs_test_tools_info_handle.c \
@@ -424,6 +463,7 @@ fsrefs_test_tools_info_handle_LDADD = \
 
 fsrefs_test_tools_output_SOURCES = \
 	../fsrefstools/fsrefstools_output.c ../fsrefstools/fsrefstools_output.h \
+	fsrefs_test_function_hooks.c fsrefs_test_function_hooks.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_macros.h \
 	fsrefs_test_tools_output.c \
@@ -436,6 +476,7 @@ fsrefs_test_tools_output_LDADD = \
 
 fsrefs_test_tools_signal_SOURCES = \
 	../fsrefstools/fsrefstools_signal.c ../fsrefstools/fsrefstools_signal.h \
+	fsrefs_test_function_hooks.c fsrefs_test_function_hooks.h \
 	fsrefs_test_libcerror.h \
 	fsrefs_test_macros.h \
 	fsrefs_test_tools_signal.c \
@@ -458,6 +499,7 @@ fsrefs_test_tree_header_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsrefs_test_volume_SOURCES = \
+	fsrefs_test_extern.h \
 	fsrefs_test_functions.c fsrefs_test_functions.h \
 	fsrefs_test_getopt.c fsrefs_test_getopt.h \
 	fsrefs_test_libbfio.h \

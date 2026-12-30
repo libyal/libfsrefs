@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fsrefs_test_function_hooks.h"
 #include "fsrefs_test_libcerror.h"
 #include "fsrefs_test_macros.h"
 #include "fsrefs_test_unused.h"
@@ -124,6 +125,35 @@ int fsrefs_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( FSREFS_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	fsrefs_test_signal_attempts_before_fail = 0;
+
+	result = fsrefstools_signal_attach(
+	          fsrefs_test_tools_signal_handler_function,
+	          &error );
+
+	if( fsrefs_test_signal_attempts_before_fail != -1 )
+	{
+		fsrefs_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( FSREFS_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -157,6 +187,47 @@ int fsrefs_test_tools_signal_detach(
 	FSREFS_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !defined( WINAPI ) && defined( FSREFS_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	fsrefs_test_signal_attempts_before_fail = 0;
+
+	result = fsrefstools_signal_detach(
+	          &error );
+
+	if( fsrefs_test_signal_attempts_before_fail != -1 )
+	{
+		fsrefs_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = fsrefstools_signal_detach(
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( FSREFS_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

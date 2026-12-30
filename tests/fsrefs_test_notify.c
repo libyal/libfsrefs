@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fsrefs_test_function_hooks.h"
 #include "fsrefs_test_libcerror.h"
 #include "fsrefs_test_libfsrefs.h"
 #include "fsrefs_test_macros.h"
@@ -70,10 +71,60 @@ int fsrefs_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( FSREFS_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_set failure
+	result = libfsrefs_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fsrefs_test_fclose_attempts_before_fail = 0;
+
+	result = libfsrefs_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( fsrefs_test_fclose_attempts_before_fail != -1 )
+	{
+		fsrefs_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libfsrefs_notify_stream_close(
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( FSREFS_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -176,10 +227,59 @@ int fsrefs_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( FSREFS_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_close failure
+	result = libfsrefs_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fsrefs_test_fclose_attempts_before_fail = 0;
+
+	result = libfsrefs_notify_stream_close(
+	          &error );
+
+	if( fsrefs_test_fclose_attempts_before_fail != -1 )
+	{
+		fsrefs_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSREFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSREFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libfsrefs_notify_stream_close(
+	          &error );
+
+	FSREFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSREFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( FSREFS_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

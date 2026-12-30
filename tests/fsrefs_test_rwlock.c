@@ -43,7 +43,7 @@
 
 #include "fsrefs_test_rwlock.h"
 
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK )
 
 static int (*fsrefs_test_real_pthread_rwlock_init)(pthread_rwlock_t *, const pthread_rwlockattr_t *) = NULL;
 int fsrefs_test_pthread_rwlock_init_attempts_before_fail                                              = -1;
@@ -199,6 +199,8 @@ int pthread_rwlock_wrlock(
 	return( result );
 }
 
+#if defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
+
 static int (*fsrefs_test_real_pthread_rwlock_unlock)(pthread_rwlock_t *) = NULL;
 int fsrefs_test_pthread_rwlock_unlock_attempts_before_fail               = -1;
 
@@ -237,4 +239,6 @@ int pthread_rwlock_unlock(
 	return( result );
 }
 
-#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
+
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) */

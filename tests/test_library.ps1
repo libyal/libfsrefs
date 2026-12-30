@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "attribute_values block_descriptor block_reference block_tree block_tree_node checkpoint data_run directory_entry directory_object error file_entry file_system io_handle metadata_block_header ministore_node node_header node_record notify objects_tree superblock tree_header volume_header"
+$LibraryTests = "attribute_values block_descriptor block_reference block_tree block_tree_node checkpoint data_run debug directory_entry directory_object error file_entry file_system io_handle metadata_block_header ministore_node node_header node_record notify objects_tree superblock support tree_header volume volume_header"
 $LibraryTestsWithInput = "support volume"
 $OptionSets = "offset" -split " "
 

@@ -423,7 +423,7 @@ int fsrefs_test_file_entry_initialize(
 	}
 #endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK )
 
 	/* Test libfsrefs_file_entry_initialize with pthread_rwlock_init failing
 	 */
@@ -466,7 +466,7 @@ int fsrefs_test_file_entry_initialize(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) */
 
 	/* Clean up
 	 */
@@ -540,7 +540,7 @@ int fsrefs_test_file_entry_free(
 	libcerror_error_t *error               = NULL;
 	int result                             = 0;
 
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK )
 	libbfio_handle_t *file_io_handle       = NULL;
 	libfsrefs_file_entry_t *file_entry     = NULL;
 	libfsrefs_file_system_t *file_system   = NULL;
@@ -567,7 +567,7 @@ int fsrefs_test_file_entry_free(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK )
 
 	result = fsrefs_test_file_entry_open_synthetic(
 	          &volume_data,
@@ -638,7 +638,7 @@ int fsrefs_test_file_entry_free(
 
 	volume_data = NULL;
 
-#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) */
 
 	return( 1 );
 
@@ -648,7 +648,7 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK )
 	if( file_entry != NULL )
 	{
 		libfsrefs_file_entry_free(
@@ -684,7 +684,7 @@ on_error:
 		memory_free(
 		 volume_data );
 	}
-#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) */
 
 	return( 0 );
 }
@@ -1041,7 +1041,7 @@ int fsrefs_test_file_entry_getters(
 	 result,
 	 0 );
 
-	/* Test sub file entry enumberation on root directory
+	/* Test sub file entry enumeration on root directory
 	 */
 	result = libfsrefs_file_entry_get_number_of_sub_file_entries(
 	          root_entry,
@@ -1176,12 +1176,14 @@ int fsrefs_test_file_entry_getters(
 	 result,
 	 1 );
 
+	result = narrow_string_compare(
+	          (char *) utf8_name,
+	          "subdir",
+	          7 );
+
 	FSREFS_TEST_ASSERT_EQUAL_INT(
-	 "utf8_name",
-	 narrow_string_compare(
-	  (char *) utf8_name,
-	  "subdir",
-	  7 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libfsrefs_file_entry_get_utf16_name_size(
@@ -1258,12 +1260,14 @@ int fsrefs_test_file_entry_getters(
 	 result,
 	 1 );
 
+	result = narrow_string_compare(
+	          (char *) utf8_name,
+	          "nested.txt",
+	          11 );
+
 	FSREFS_TEST_ASSERT_EQUAL_INT(
-	 "utf8_name",
-	 narrow_string_compare(
-	  (char *) utf8_name,
-	  "nested.txt",
-	  11 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libfsrefs_file_entry_free(
@@ -1739,7 +1743,7 @@ int fsrefs_test_file_entry_getters(
 	}
 #endif /* defined( HAVE_FSREFS_TEST_MEMORY ) */
 
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
 
 	/* Test getters with pthread_rwlock_rdlock and pthread_rwlock_unlock failing
 	 */
@@ -2289,7 +2293,7 @@ int fsrefs_test_file_entry_getters(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
 
 	/* Clean up (free child entries before parent)
 	 */

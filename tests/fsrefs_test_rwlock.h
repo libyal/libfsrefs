@@ -31,7 +31,7 @@
 extern "C" {
 #endif
 
-#if defined( LIBFSREFS_HAVE_MULTI_THREAD_SUPPORT )
+#if defined( LIBFSREFS_HAVE_MULTI_THREAD_SUPPORT ) && defined( HAVE_PTHREAD_H ) && !defined( WINAPI ) && !defined( LIBFSREFS_DLL_IMPORT )
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 #define HAVE_FSREFS_TEST_RWLOCK_HOOK	1
 #endif
@@ -65,4 +65,3 @@ int fsrefs_test_pthread_rwlock_unlock_attempts_before_fail;
 #endif
 
 #endif /* !defined( _FSREFS_TEST_RWLOCK_H ) */
-

@@ -240,10 +240,89 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_info_handle tools_output tools_signal])
+  [tools_getopt tools_info_handle tools_output tools_signal])
 
 RUN_TEST_FSREFSTOOL_AND_COMPARE_STDOUT(
   [fsrefsinfo],
   [fsrefsinfo],
   [],
   test_inputs_fsrefsinfo)
+
+dnl Runs fsrefsinfo with CLI options and checks the exit status
+AT_SETUP([fsrefsinfo with option: -h])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_fsrefstools_binary fsrefsinfo -h],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([fsrefsinfo with option: -V])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_fsrefstools_binary fsrefsinfo -V],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([fsrefsinfo with option: -Z])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_fsrefstools_binary fsrefsinfo -Z],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([fsrefsinfo without input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_fsrefstools_binary fsrefsinfo],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([fsrefsinfo with options: -v -H -o 0 and nonexistent input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_fsrefstools_binary fsrefsinfo -v -H -o 0 nonexistent_volume_file],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([fsrefsinfo with invalid volume offset and nonexistent input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_fsrefstools_binary fsrefsinfo -o invalid nonexistent_volume_file],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP

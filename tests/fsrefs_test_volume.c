@@ -2645,12 +2645,14 @@ int fsrefs_test_volume_open_file_io_handle(
 	 result,
 	 1 );
 
+	result = narrow_string_compare(
+	          (char *) utf8_name,
+	          "TestVol",
+	          8 );
+
 	FSREFS_TEST_ASSERT_EQUAL_INT(
-	 "utf8_name",
-	 narrow_string_compare(
-	  (char *) utf8_name,
-	  "TestVol",
-	  8 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libfsrefs_volume_get_utf16_name_size(
@@ -3433,7 +3435,7 @@ on_error:
 	return( 0 );
 }
 
-#if defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
 
 /* Tests volume functions with pthread_rwlock error injection
  * Returns 1 if successful or 0 if not
@@ -4203,7 +4205,7 @@ on_error:
 	return( 0 );
 }
 
-#endif /* defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) */
 
@@ -4364,14 +4366,14 @@ int main(
 		 fsrefs_test_volume_get_root_directory,
 		 volume );
 
-#if defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
 
 		FSREFS_TEST_RUN_WITH_ARGS(
 		 "libfsrefs_volume_read_write_lock",
 		 fsrefs_test_volume_read_write_lock,
 		 volume );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
 
 		/* Clean up
 		 */
@@ -4552,14 +4554,14 @@ int main(
 		 fsrefs_test_volume_get_root_directory,
 		 volume );
 
-#if defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK )
+#if defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
 
 		FSREFS_TEST_RUN_WITH_ARGS(
 		 "libfsrefs_volume_read_write_lock",
 		 fsrefs_test_volume_read_write_lock,
 		 volume );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFSREFS_DLL_IMPORT ) && defined( HAVE_FSREFS_TEST_RWLOCK_HOOK ) && defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
 
 		/* Clean up
 		 */
