@@ -45,28 +45,36 @@ int libfsrefs_volume_open_file_io_handle(
 
 /* Limits on the traversal to bound the time a single input takes
  */
-#define FUZZER_FILE_ENTRY_LIMIT 16
+#define FUZZER_FILE_ENTRY_DEPTH_LIMIT 4
+#define FUZZER_FILE_ENTRY_PER_DIRECTORY_LIMIT 16
+#define FUZZER_FILE_ENTRY_TOTAL_LIMIT 256
 
-/* Decodes a file entry using the typed accessors
+/* Exercises a file entry and its sub file entries using the typed accessors
  * Returns 1 if successful or -1 on error
  */
-int file_entry_decode_fuzzer(
-     libfsrefs_file_entry_t *file_entry )
+int file_entry_fuzzer_exercise_file_entry(
+     libfsrefs_file_entry_t *file_entry,
+     int depth,
+     int *number_of_traversed_file_entries )
 {
 	uint8_t utf8_string[ 64 ]   = { 0 };
 	uint16_t utf16_string[ 32 ] = { 0 };
 
-	size_t utf8_string_size        = 0;
-	size_t utf16_string_size       = 0;
-	uint64_t filetime              = 0;
-	uint32_t file_attribute_flags  = 0;
-	int number_of_sub_file_entries = 0;
-	int result                     = 1;
+	libfsrefs_file_entry_t *sub_file_entry = NULL;
+	size_t utf8_string_size                = 0;
+	size_t utf16_string_size               = 0;
+	uint64_t filetime                      = 0;
+	uint32_t file_attribute_flags          = 0;
+	int number_of_sub_file_entries         = 0;
+	int result                             = 1;
+	int sub_file_entry_index               = 0;
 
 	if( file_entry == NULL )
 	{
 		return( -1 );
 	}
+	( *number_of_traversed_file_entries )++;
+
 	if( libfsrefs_file_entry_get_creation_time(
 	     file_entry,
 	     &filetime,
@@ -132,19 +140,48 @@ int file_entry_decode_fuzzer(
 	{
 		result = -1;
 	}
-	if( libfsrefs_file_entry_get_number_of_sub_file_entries(
-	     file_entry,
-	     &number_of_sub_file_entries,
-	     NULL ) == -1 )
-	{
-		result = -1;
-	}
 	/* Use the decoded values as a sink to keep them live
 	 */
 	if( ( (uint8_t) filetime ^ (uint8_t) file_attribute_flags ^ utf8_string[ 0 ] ^ (uint8_t) utf16_string[ 0 ] ) != 0 )
 	{
 		/* No action required
 		 */
+	}
+	if( ( depth >= FUZZER_FILE_ENTRY_DEPTH_LIMIT )
+	 || ( ( *number_of_traversed_file_entries ) > FUZZER_FILE_ENTRY_TOTAL_LIMIT ) )
+	{
+		return( 1 );
+	}
+	if( libfsrefs_file_entry_get_number_of_sub_file_entries(
+	     file_entry,
+	     &number_of_sub_file_entries,
+	     NULL ) == -1 )
+	{
+		return( -1 );
+	}
+	for( sub_file_entry_index = 0;
+	     ( sub_file_entry_index < number_of_sub_file_entries )
+	  && ( sub_file_entry_index < FUZZER_FILE_ENTRY_PER_DIRECTORY_LIMIT )
+	  && ( ( *number_of_traversed_file_entries ) <= FUZZER_FILE_ENTRY_TOTAL_LIMIT );
+	     sub_file_entry_index++ )
+	{
+		sub_file_entry = NULL;
+
+		if( libfsrefs_file_entry_get_sub_file_entry_by_index(
+		     file_entry,
+		     sub_file_entry_index,
+		     &sub_file_entry,
+		     NULL ) == 1 )
+		{
+			file_entry_fuzzer_exercise_file_entry(
+			 sub_file_entry,
+			 depth + 1,
+			 number_of_traversed_file_entries );
+
+			libfsrefs_file_entry_free(
+			 &sub_file_entry,
+			 NULL );
+		}
 	}
 	return( result );
 }
@@ -154,11 +191,9 @@ int LLVMFuzzerTestOneInput(
      size_t size )
 {
 	libbfio_handle_t *file_io_handle       = NULL;
-	libfsrefs_file_entry_t *file_entry     = NULL;
 	libfsrefs_file_entry_t *root_directory = NULL;
 	libfsrefs_volume_t *volume             = NULL;
-	int number_of_sub_file_entries         = 0;
-	int sub_file_entry_index               = 0;
+	int number_of_traversed_file_entries   = 0;
 
 	if( libbfio_memory_range_initialize(
 	     &file_io_handle,
@@ -193,36 +228,11 @@ int LLVMFuzzerTestOneInput(
 	     &root_directory,
 	     NULL ) == 1 )
 	{
-		file_entry_decode_fuzzer(
-		 root_directory );
+		file_entry_fuzzer_exercise_file_entry(
+		 root_directory,
+		 0,
+		 &number_of_traversed_file_entries );
 
-		if( libfsrefs_file_entry_get_number_of_sub_file_entries(
-		     root_directory,
-		     &number_of_sub_file_entries,
-		     NULL ) == 1 )
-		{
-			for( sub_file_entry_index = 0;
-			     ( sub_file_entry_index < number_of_sub_file_entries )
-			  && ( sub_file_entry_index < FUZZER_FILE_ENTRY_LIMIT );
-			     sub_file_entry_index++ )
-			{
-				file_entry = NULL;
-
-				if( libfsrefs_file_entry_get_sub_file_entry_by_index(
-				     root_directory,
-				     sub_file_entry_index,
-				     &file_entry,
-				     NULL ) == 1 )
-				{
-					file_entry_decode_fuzzer(
-					 file_entry );
-
-					libfsrefs_file_entry_free(
-					 &file_entry,
-					 NULL );
-				}
-			}
-		}
 		libfsrefs_file_entry_free(
 		 &root_directory,
 		 NULL );

@@ -41,6 +41,14 @@ int libfsrefs_volume_open_file_io_handle(
      int access_flags,
      libfsrefs_error_t **error );
 
+/* Determines if a file contains a REFS volume signature using a Basic File IO (bfio) handle
+ * Returns 1 if true, 0 if not or -1 on error
+ */
+LIBFSREFS_EXTERN \
+int libfsrefs_check_volume_signature_file_io_handle(
+     libbfio_handle_t *file_io_handle,
+     libfsrefs_error_t **error );
+
 #endif /* !defined( LIBFSREFS_HAVE_BFIO ) */
 
 int LLVMFuzzerTestOneInput(
@@ -51,6 +59,7 @@ int LLVMFuzzerTestOneInput(
 	uint16_t utf16_string[ 32 ];
 
 	libbfio_handle_t *file_io_handle       = NULL;
+	libfsrefs_error_t *error               = NULL;
 	libfsrefs_file_entry_t *root_directory = NULL;
 	libfsrefs_volume_t *volume             = NULL;
 	size32_t cluster_block_size            = 0;
@@ -60,6 +69,7 @@ int LLVMFuzzerTestOneInput(
 	uint16_t bytes_per_sector              = 0;
 	uint8_t major_version                  = 0;
 	uint8_t minor_version                  = 0;
+	int result                             = 1;
 
 	if( libbfio_memory_range_initialize(
 	     &file_io_handle,
@@ -75,6 +85,12 @@ int LLVMFuzzerTestOneInput(
 	{
 		goto on_error_libbfio;
 	}
+	if( libfsrefs_check_volume_signature_file_io_handle(
+	     file_io_handle,
+	     NULL ) == -1 )
+	{
+		result = -1;
+	}
 	if( libfsrefs_volume_initialize(
 	     &volume,
 	     NULL ) != 1 )
@@ -85,8 +101,11 @@ int LLVMFuzzerTestOneInput(
 	     volume,
 	     file_io_handle,
 	     LIBFSREFS_OPEN_READ,
-	     NULL ) != 1 )
+	     &error ) != 1 )
 	{
+		libfsrefs_error_free(
+		 &error );
+
 		goto on_error_libfsrefs;
 	}
 	if( libfsrefs_volume_get_bytes_per_sector(
@@ -94,21 +113,21 @@ int LLVMFuzzerTestOneInput(
 	     &bytes_per_sector,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_cluster_block_size(
 	     volume,
 	     &cluster_block_size,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_utf8_name_size(
 	     volume,
 	     &utf8_string_size,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_utf8_name(
 	     volume,
@@ -116,14 +135,14 @@ int LLVMFuzzerTestOneInput(
 	     64,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_utf16_name_size(
 	     volume,
 	     &utf16_string_size,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_utf16_name(
 	     volume,
@@ -131,7 +150,7 @@ int LLVMFuzzerTestOneInput(
 	     32,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_version(
 	     volume,
@@ -139,14 +158,14 @@ int LLVMFuzzerTestOneInput(
 	     &minor_version,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_serial_number(
 	     volume,
 	     &serial_number,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsrefs;
+		result = -1;
 	}
 	if( libfsrefs_volume_get_root_directory(
 	     volume,
@@ -157,6 +176,16 @@ int LLVMFuzzerTestOneInput(
 		 &root_directory,
 		 NULL );
 	}
+	/* Use the decoded values as a sink to keep them live
+	 */
+	if( ( result ^ (int) bytes_per_sector ^ (int) major_version ^ (int) minor_version ) != 0 )
+	{
+		/* No action required
+		 */
+	}
+	libfsrefs_volume_signal_abort(
+	 volume,
+	 NULL );
 	libfsrefs_volume_close(
 	 volume,
 	 NULL );
